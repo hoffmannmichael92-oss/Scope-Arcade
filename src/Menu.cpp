@@ -142,8 +142,8 @@ void MenuPvPoderKI()
 
     zeichneRechteck(0, 0, 255, 255);
     arcadeTextMitte(205, "PONG", 6);
-    zeichneLinie(15, 215, 66, 215);
-    zeichneLinie(190, 215, 240, 215);
+    zeichneLinie(15, 217, 73, 217);
+    zeichneLinie(182, 217, 240, 217);
     menuePunkt(130, "PVP");
     menuePunkt(60, "KI");
     zeichneAuswahlPfeil(20, pfeilY, 15);

@@ -15,8 +15,8 @@ const int SCHLAEGER_HALB = SCHLAEGER_HOEHE / 2;
 const int BALL_RADIUS = 7;
 const int BALL_TAKT_MS = 10;
 const float BALL_START = 1.5f;
-const float BALL_PLUS = 0.15f;
-const float BALL_MAX = 3.8f;
+const float BALL_PLUS = 0.20f;
+const float BALL_MAX = 4.5f;
 const float MAX_WINKEL = 45.0f;
 
 const int SIEG_PUNKTE = 5;

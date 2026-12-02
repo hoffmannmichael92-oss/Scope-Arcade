@@ -18,7 +18,7 @@
 int spielZustand = 11;
 const int potiPin = 36;
 unsigned long letzteEingabe = 0;
-const unsigned long TIMEOUT_MS = 5000;   // 5 Sekunden
+const unsigned long TIMEOUT_MS = 30000;   // 5 Sekunden
 // -----------------------------------------------------------------------------
 // Initialisierung: Display, Eingaben und Sound
 // -----------------------------------------------------------------------------
