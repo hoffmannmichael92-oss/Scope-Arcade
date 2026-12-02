@@ -8,13 +8,17 @@
 #include "FlappyBird.h"
 #include "Asteroids.h"
 #include "Sound.h"
+#include "Startbildschirm.h"
 // Spielzustaende:
 //  0: Hauptmenue        1: Pong-Moduswahl     2: KI-Schwierigkeit
 //  3: Pong PvP          4: KI leicht          5: KI mittel
 //  6: KI schwer         7: Flappy Bird        8: Endless Runner
 //  9: Zweite Menue-Seite                     10: Asteroids
-int spielZustand = 0;
+// 11: Startbildschirm
+int spielZustand = 11;
 const int potiPin = 36;
+unsigned long letzteEingabe = 0;
+const unsigned long TIMEOUT_MS = 5000;   // 5 Sekunden
 // -----------------------------------------------------------------------------
 // Initialisierung: Display, Eingaben und Sound
 // -----------------------------------------------------------------------------
@@ -49,6 +53,21 @@ void loop()
 {
     positioniereStrahl(0, 0);
     SoundAktualisieren();
+    // --- Wurde etwas gedrueckt oder gedreht? ---
+    static int letzterPotiWert = 0;
+    int potiWert = analogRead(36);
+
+    if (digitalRead(2) == HIGH || digitalRead(5) == HIGH || abs(potiWert - letzterPotiWert) > 100)
+    {
+        letzteEingabe = millis();
+        letzterPotiWert = potiWert;
+    }
+
+    bool imMenue = (spielZustand == 0 || spielZustand == 1 || spielZustand == 2 || spielZustand == 9);
+    if (imMenue && millis() - letzteEingabe > TIMEOUT_MS)
+    {
+        spielZustand = 11;
+    }
     // Hauptmenue
     if (spielZustand == 0)
     {
@@ -189,5 +208,10 @@ void loop()
             spielZustand = 9;
         }
     }
+    else if(spielZustand == 11)
+    {
+        loopStartbildschirm();
+    }
+
 
 }

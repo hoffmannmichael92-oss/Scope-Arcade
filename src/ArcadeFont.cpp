@@ -87,7 +87,6 @@ void zeichenZeichnen(int x, int y, const uint8_t muster[5], int skala)
     {
         for (int spalte = 0; spalte < 3; spalte++)
         {
-            // Ist dieses Pixel an?
             if (muster[zeile] & (1 << (2 - spalte)))
             {
                 // Wo liegt es?

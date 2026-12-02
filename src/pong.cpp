@@ -19,7 +19,7 @@ const float BALL_PLUS = 0.15f;
 const float BALL_MAX = 3.8f;
 const float MAX_WINKEL = 45.0f;
 
-const int SIEG_PUNKTE = 10;
+const int SIEG_PUNKTE = 5;
 
 
 float ballX = FELD_MITTE;
@@ -286,9 +286,15 @@ void gewinnerAnzeigen()
 
     if (gewinnerTextSichtbar)
     {
-        arcadeText(40, 160, "SPIELER", 5);
-        arcadeZahl(190, 160, gewinner, 5);
-        arcadeText(61, 120, "GEWINNT", 5);
+        if (gewinner == 1)
+        {
+            arcadeTextMitte(140, "SPIELER 1", 5);
+        }
+        else
+        {
+            arcadeTextMitte(140, "SPIELER 2", 5);
+        }
+        arcadeTextMitte(80, "HAT GEWONNEN", 5);
     }
 }
 
