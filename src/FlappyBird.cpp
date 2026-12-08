@@ -3,7 +3,7 @@
 #include "VectorFont.h"
 #include "Display.h"
 #include "ArcadeFont.h"
-// Wie beim Runner: Position, Hitbox, Animation und Punkte im Spieler-Struct.
+
 struct Vogel
 {
     int x;
@@ -42,17 +42,16 @@ static Wolke wolke3 = {440.0f, 200.0f, -3.5f};
 
 static const int spielTasterPin = 2;
 static const int rohrAbstand = 120;
-// Entspricht zeichneRoehren() in deiner hochgeladenen VectorFont.cpp.
 static const int rohrRandBreite = 4;
 static const int rohrRandHoehe = 8;
 
-// Steuerung
+
 static const float FLUEGELSCHLAG    = 4.5f;
 static const float SCHWERKRAFT      = 0.4f;
 static const float MAX_FALLTEMPO    = -6.0f;
 static const int   NACHSICHT        = 2;
 
-// Schwierigkeit: steigt mit jedem Punkt
+
 static const float START_TEMPO      = 2.0f;
 static const float TEMPO_PRO_PUNKT  = 0.05f;
 static const float MAX_TEMPO        = 3.5f;
@@ -65,7 +64,7 @@ static const int   START_VERSATZ     = 30;
 static const int   VERSATZ_PRO_PUNKT = 2;
 static const int   MAX_VERSATZ       = 90;
 
-// static verhindert Namenskonflikte mit den anderen Spielen.
+
 static bool flappyInitialisiert = false;
 static bool spielGestartet = false;
 static bool verloren = false;
@@ -114,7 +113,6 @@ static int aktuellerVersatz()
     return versatz;
 }
 
-// Hindernisse vorbereiten
 static void RohrSpawnen(Rohr &rohr, float startX, int vorherigeMitte)
 {
     rohr.x = startX;
@@ -122,11 +120,11 @@ static void RohrSpawnen(Rohr &rohr, float startX, int vorherigeMitte)
     rohr.punktGezaehlt = false;
     rohr.lueckeHoehe = aktuelleLuecke();
 
-    // neue Mitte: höchstens "versatz" über oder unter der alten
+    // die neue Lücke darf nicht zu weit von der alten entfert sein, da das Spiel sonst zu schwer wird
     int versatz = aktuellerVersatz();
     int mitte = vorherigeMitte + random(-versatz, versatz + 1);
 
-    // im erlaubten Bereich halten (Lücke zwischen 30 und 200)
+    // Begrenzung der Lücke, damit sie nicht zu weit oben oder unten ist 
     int halbe = rohr.lueckeHoehe / 2;
     if (mitte - halbe < 30)
     {
@@ -145,14 +143,13 @@ static int lueckeMitte(const Rohr &rohr)
     return rohr.lueckeY + rohr.lueckeHoehe / 2;
 }
 
-// Spiel zuruecksetzen
 void ResetFlappy()
 {
     spielGestartet = false;
     verloren = false;
     vogel.aktuellePunkteSpieler1 = 0;
 
-    RohrSpawnen(rohr1, 160, 120);                  // 120 = Starthöhe des Vogels
+    RohrSpawnen(rohr1, 160, 120);                 
     RohrSpawnen(rohr2, 290, lueckeMitte(rohr1));
     WolkeSpawnen(wolke1, 200.0f);
     WolkeSpawnen(wolke2, 320.0f);
@@ -171,7 +168,6 @@ void ResetFlappy()
     letzteBewegung = jetzt;
     letzteTasterAenderung = jetzt;
 
-    // Ein bereits gehaltener Taster zählt nicht als neuer Druck.
     letzterTasterMesswert =
         (digitalRead(spielTasterPin) == HIGH);
 
@@ -180,7 +176,6 @@ void ResetFlappy()
     flappyInitialisiert = true;
 }
 
-// Spielfeld und Punkte zeichnen
 static void FlappyZeichnen()
 {
     zeichneRechteck(0, 0, 255, 255);
@@ -228,7 +223,6 @@ static void FlappyZeichnen()
     
 }
 
-// Animation
 static void AnimationenAktualisieren()
 {
     if (!spielGestartet)
@@ -245,7 +239,7 @@ static void AnimationenAktualisieren()
     }
 }
 
-// Taster entprellen
+
 static bool FlappyTasterKlick()
 {
     bool gedrueckt = (digitalRead(spielTasterPin) == HIGH);
@@ -271,7 +265,7 @@ static bool FlappyTasterKlick()
     return false;
 }
 
-// Rechteckige Hitboxen
+
 static bool VogelTrifftRechteck(
     float x,
     float y,
@@ -320,7 +314,6 @@ static bool VogelTrifftRohr(const Rohr &rohr)
     return untenKoerper || untenRand || obenRand || obenKoerper;
 }
 
-// Kollisionen und Punkte wie beim Runner gemeinsam pruefen
 static void KollisionPruefen()
 {
     if (!spielGestartet)
@@ -340,7 +333,6 @@ static void KollisionPruefen()
         spielGestartet = false;
         vogel.geschwindigkeit = 0.0f;
 
-        // Vogel nach der Prüfung im sichtbaren Bereich halten.
         if (vogel.y < 0)
         {
             vogel.y = 0;
@@ -371,7 +363,6 @@ static void KollisionPruefen()
     }
 }
 
-// Eingabe und Bewegung
 static void BewegungAktualisieren(bool tasterKlick)
 {
     if (tasterKlick)
@@ -445,7 +436,6 @@ static void BewegungAktualisieren(bool tasterKlick)
     }
 }
 
-// Hauptablauf wie loopEndlessRunner()
 void loopFlappy()
 {
     if (!flappyInitialisiert)

@@ -21,11 +21,10 @@ const float MAX_WINKEL = 45.0f;
 
 const int SIEG_PUNKTE = 5;
 
-
 float ballX = FELD_MITTE;
 float ballY = FELD_MITTE;
-float ballWinkel = 0.0; 
-float ballSpeed = BALL_START;  
+float ballWinkel = 0.0;
+float ballSpeed = BALL_START;
 
 Punkt schlaegerLinks = {0, 50};
 Punkt schlaegerRechts = {240, 50};
@@ -53,14 +52,14 @@ void StarteCountdown()
 void countdownAktualisieren()
 {
     unsigned long jetzt = millis();
-    if(countdownAktiv)
+    if (countdownAktiv)
     {
-        if(jetzt - letzterCountdownWechsel >= 1000)
+        if (jetzt - letzterCountdownWechsel >= 1000)
         {
             letzterCountdownWechsel = jetzt;
             countdownZahl = countdownZahl - 1;
 
-            if(countdownZahl == 0)
+            if (countdownZahl == 0)
             {
                 countdownAktiv = false;
                 spielGestartet = true;
@@ -69,22 +68,21 @@ void countdownAktualisieren()
     }
 }
 
-void lesePoti() 
+void lesePoti()
 {
-    PotiLinks = analogRead(36); 
+    PotiLinks = analogRead(36);
 
-    PotiRechts = analogRead(39); 
+    PotiRechts = analogRead(39);
 
     schlaegerLinks.y = map(PotiLinks, 0, 4095, 0, FELD_GROESSE - SCHLAEGER_HOEHE);
     schlaegerRechts.y = map(PotiRechts, 0, 4095, 0, FELD_GROESSE - SCHLAEGER_HOEHE);
 }
-void lesePotiKI() 
+void lesePotiKI()
 {
-    PotiLinks = analogRead(36); 
- 
+    PotiLinks = analogRead(36);
+
     schlaegerLinks.y = map(PotiLinks, 0, 4095, 0, FELD_GROESSE - SCHLAEGER_HOEHE);
 }
-
 
 bool ballBeruehrtSchlaeger(Punkt schlaeger)
 {
@@ -100,7 +98,6 @@ bool ballBeruehrtSchlaeger(Punkt schlaeger)
         naechsterX = schlaeger.x + SCHLAEGER_BREITE;
     }
 
-    // Y auf den Bereich des Schlägers begrenzen
     if (naechsterY < schlaeger.y)
     {
         naechsterY = schlaeger.y;
@@ -110,15 +107,14 @@ bool ballBeruehrtSchlaeger(Punkt schlaeger)
         naechsterY = schlaeger.y + SCHLAEGER_HOEHE;
     }
 
-
     float abstandX = ballX - naechsterX;
     float abstandY = ballY - naechsterY;
 
-    return abstandX * abstandX + abstandY * abstandY
-           <= BALL_RADIUS * BALL_RADIUS;
+    return abstandX * abstandX + abstandY * abstandY <= BALL_RADIUS * BALL_RADIUS;
 }
 
-void resetPong() {
+void resetPong()
+{
     ballX = FELD_MITTE;
     ballY = FELD_MITTE;
     ballWinkel = 0.0;
@@ -132,10 +128,7 @@ void resetPong() {
     kiZielGewaehlt = false;
     kiZielVersatz = 0;
     StarteCountdown();
-
 }
-
-
 
 void KIBewegungLeicht()
 {
@@ -146,7 +139,6 @@ void KIBewegungLeicht()
     {
         letzteKIBewegung = jetzt;
 
-        // Reagiert erst, wenn der Ball in ihrer Hälfte ist
         if (ballX < FELD_MITTE)
         {
             return;
@@ -175,7 +167,6 @@ void KIBewegungMittel()
     {
         letzteKIBewegung = jetzt;
 
-        // Reagiert ab dem ersten Viertel des Spielfelds
         if (ballX < FELD_GROESSE / 4)
         {
             return;
@@ -202,20 +193,16 @@ void KIBewegungSchwer()
 
     float richtungX = cos(ballWinkel * PI / 180.0);
 
-    // Ball fliegt von der KI weg:
-    // Beim nächsten Anflug darf sie neu entscheiden.
     if (richtungX < 0)
     {
         kiZielGewaehlt = false;
         kiZielVersatz = 0;
     }
 
-    // Einmal pro Anflug eine Schlagabsicht auswählen
     if (richtungX > 0 && !kiZielGewaehlt)
     {
         kiZielVersatz = 0;
 
-        // Spieler steht oben → Ball nach unten spielen und umgekehrt
         if (schlaegerLinks.y + SCHLAEGER_HALB > FELD_MITTE)
         {
             kiZielVersatz = 15;
@@ -232,13 +219,12 @@ void KIBewegungSchwer()
     {
         letzteKIBewegung = jetzt;
 
-        // Gewünschte Schlägermitte:
-        // bei positivem Versatz oberhalb des Balls
         float zielMitte = ballY + kiZielVersatz;
 
-        // Schlägermitte kann nur innerhalb des Spielfelds liegen
-        if (zielMitte < SCHLAEGER_HALB) zielMitte = SCHLAEGER_HALB;
-        if (zielMitte > FELD_GROESSE - SCHLAEGER_HALB) zielMitte = FELD_GROESSE - SCHLAEGER_HALB;
+        if (zielMitte < SCHLAEGER_HALB)
+            zielMitte = SCHLAEGER_HALB;
+        if (zielMitte > FELD_GROESSE - SCHLAEGER_HALB)
+            zielMitte = FELD_GROESSE - SCHLAEGER_HALB;
 
         float schlaegerMitte = schlaegerRechts.y + SCHLAEGER_HALB;
         float unterschied = zielMitte - schlaegerMitte;
@@ -266,7 +252,6 @@ void KIBewegung(int KISchwierigkeit)
     else if (KISchwierigkeit == 3)
     {
         KIBewegungSchwer();
-
     }
 }
 void gewinnerAnzeigen()
@@ -315,90 +300,96 @@ void schlaegerBegrenzen()
 
 void ballBewegen()
 {
-        float rad = ballWinkel * (PI / 180.0);
-        float bewegungX = ballSpeed * cos(rad);
-        float bewegungY = ballSpeed * sin(rad);
+    float rad = ballWinkel * (PI / 180.0);
+    float bewegungX = ballSpeed * cos(rad);
+    float bewegungY = ballSpeed * sin(rad);
 
-        ballX += bewegungX;
-        ballY += bewegungY;
+    ballX += bewegungX;
+    ballY += bewegungY;
 
-        if (bewegungX < 0 &&
-            ballBeruehrtSchlaeger(schlaegerLinks))
+    if (bewegungX < 0 &&
+        ballBeruehrtSchlaeger(schlaegerLinks))
+    {
+        PongSound();
+        float treffer = ballY - (schlaegerLinks.y + SCHLAEGER_HALB);
+
+        if (treffer > SCHLAEGER_HALB)
+            treffer = SCHLAEGER_HALB;
+        if (treffer < -SCHLAEGER_HALB)
+            treffer = -SCHLAEGER_HALB;
+
+        ballWinkel = (treffer / SCHLAEGER_HALB) * MAX_WINKEL;
+        ballX = schlaegerLinks.x + SCHLAEGER_BREITE + BALL_RADIUS;
+
+        ballSpeed += BALL_PLUS;
+        if (ballSpeed > BALL_MAX)
+            ballSpeed = BALL_MAX;
+    }
+    else if (bewegungX > 0 &&
+             ballBeruehrtSchlaeger(schlaegerRechts))
+    {
+        PongSound();
+        float treffer = ballY - (schlaegerRechts.y + SCHLAEGER_HALB);
+
+        if (treffer > SCHLAEGER_HALB)
+            treffer = SCHLAEGER_HALB;
+        if (treffer < -SCHLAEGER_HALB)
+            treffer = -SCHLAEGER_HALB;
+
+        ballWinkel = 180.0 - ((treffer / SCHLAEGER_HALB) * MAX_WINKEL);
+        ballX = schlaegerRechts.x - BALL_RADIUS;
+
+        ballSpeed += BALL_PLUS;
+        if (ballSpeed > BALL_MAX)
+            ballSpeed = BALL_MAX;
+    }
+    else if (ballX - BALL_RADIUS <= 0)
+    {
+        aktuellePunkteSpieler2++;
+
+        ballX = FELD_MITTE;
+        ballY = FELD_MITTE;
+        ballWinkel = 0.0;
+        ballSpeed = BALL_START;
+
+        StarteCountdown();
+    }
+    else if (ballX + BALL_RADIUS >= FELD_GROESSE)
+    {
+        aktuellePunkteSpieler1++;
+
+        ballX = FELD_MITTE;
+        ballY = FELD_MITTE;
+        ballWinkel = 180.0;
+        ballSpeed = BALL_START;
+
+        StarteCountdown();
+    }
+    if (spielGestartet)
+    {
+        float richtungY = sin(ballWinkel * PI / 180.0);
+
+        if (ballY + BALL_RADIUS >= FELD_GROESSE)
         {
             PongSound();
-            float treffer = ballY - (schlaegerLinks.y + SCHLAEGER_HALB);
+            ballY = FELD_GROESSE - BALL_RADIUS;
 
-            if (treffer > SCHLAEGER_HALB) treffer = SCHLAEGER_HALB;
-            if (treffer < -SCHLAEGER_HALB) treffer = -SCHLAEGER_HALB;
-
-            ballWinkel = (treffer / SCHLAEGER_HALB) * MAX_WINKEL;
-            ballX = schlaegerLinks.x + SCHLAEGER_BREITE + BALL_RADIUS;
-
-            ballSpeed += BALL_PLUS;
-            if (ballSpeed > BALL_MAX) ballSpeed = BALL_MAX;
+            if (richtungY > 0)
+            {
+                ballWinkel = -ballWinkel;
+            }
         }
-        else if (bewegungX > 0 &&
-                 ballBeruehrtSchlaeger(schlaegerRechts))
+        else if (ballY - BALL_RADIUS <= 0)
         {
             PongSound();
-            float treffer = ballY - (schlaegerRechts.y + SCHLAEGER_HALB);
+            ballY = BALL_RADIUS;
 
-            if (treffer > SCHLAEGER_HALB) treffer = SCHLAEGER_HALB;
-            if (treffer < -SCHLAEGER_HALB) treffer = -SCHLAEGER_HALB;
-
-            ballWinkel = 180.0 - ((treffer / SCHLAEGER_HALB) * MAX_WINKEL);
-            ballX = schlaegerRechts.x - BALL_RADIUS;
-
-            ballSpeed += BALL_PLUS;
-            if (ballSpeed > BALL_MAX) ballSpeed = BALL_MAX;
-        }
-        else if (ballX - BALL_RADIUS <= 0)
-        {
-            aktuellePunkteSpieler2++;
-
-            ballX = FELD_MITTE;
-            ballY = FELD_MITTE;
-            ballWinkel = 0.0;
-            ballSpeed = BALL_START;
-
-            StarteCountdown();
-        }
-        else if (ballX + BALL_RADIUS >= FELD_GROESSE)
-        {
-            aktuellePunkteSpieler1++;
-
-            ballX = FELD_MITTE;
-            ballY = FELD_MITTE;
-            ballWinkel = 180.0;
-            ballSpeed = BALL_START;
-
-            StarteCountdown();
-        }
-        if (spielGestartet)
-        {
-            float richtungY = sin(ballWinkel * PI / 180.0);
-
-            if (ballY + BALL_RADIUS >= FELD_GROESSE)
+            if (richtungY < 0)
             {
-                PongSound();
-                ballY = FELD_GROESSE - BALL_RADIUS;
-
-                if (richtungY > 0)
-                {
-                    ballWinkel = -ballWinkel;
-                }
-            }
-            else if (ballY - BALL_RADIUS <= 0)
-            {
-                PongSound();
-                ballY = BALL_RADIUS;
-
-                if (richtungY < 0)
-                {
-                    ballWinkel = -ballWinkel;
-                }
+                ballWinkel = -ballWinkel;
             }
         }
+    }
 }
 
 void gewinnerPruefen()
@@ -435,7 +426,6 @@ void pongZeichnen()
     zeichneKreis(ballX, ballY, BALL_RADIUS);
 }
 
-// Ein Durchlauf von Pong, für beide Modi
 void pongSpielen(bool gegenKI, int schwierigkeit)
 {
     if (Gewonnen)

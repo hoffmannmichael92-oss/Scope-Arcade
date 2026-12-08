@@ -16,8 +16,6 @@ struct Spieler
     int aktuellePunkteSpieler1;
 };
 
-
-
 struct Hindernis
 {
     float x;
@@ -28,7 +26,7 @@ struct Hindernis
     float geschwindigkeit;
     bool punktGezaehlt;
     bool istFledermaus;
-    bool istDoppelt;     
+    bool istDoppelt;
 };
 
 struct Grashalm
@@ -39,34 +37,29 @@ struct Grashalm
     float geschwindigkeit;
 };
 
+static const float START_TEMPO = -3.5f;
+static const float TEMPO_PLUS = -0.15f;
+static const float MAX_TEMPO = -8.0f;
+static const float SPRUNGKRAFT = 5.2f;
+static const float SCHWERKRAFT = 0.4f;
+static const float SCHNELLFALLEN = 0.8f;
+static const int NACHSICHT = 2;
 
-const float START_TEMPO   = -3.5f;
-const float TEMPO_PLUS    = -0.15f;
-const float MAX_TEMPO     = -8.0f;
-const float SPRUNGKRAFT   = 5.2f;
-const float SCHWERKRAFT   = 0.4f;
-const float SCHNELLFALLEN = 0.8f;
-const int   NACHSICHT     = 2;
-
-Grashalm grashalm1   = {0, 30, 255, 1.5};
+Grashalm grashalm1 = {0, 30, 255, 1.5};
 Hindernis hindernis = {255.0, 30, false, 21, 28, START_TEMPO, false, false, false};
 Spieler spieler1 = {40, 30, 25, 36, 0.0, false, 0, false, 0};
-bool laufBild = true; 
-bool SpielGestartet = false;
-bool verloren = false;
-unsigned long letzteBewegung = 0;
-bool JoystickBereit = true; // Merker, ob der Joystick wieder in der Mitte war
+static bool SpielGestartet = false;
+static bool verloren = false;
+static unsigned long letzteBewegung = 0;
+static bool JoystickBereit = true; 
 
-
-
-void HindernisSpanwnen()
+void HindernisSpawnen()
 {
     hindernis.x = 255;
     hindernis.punktGezaehlt = false;
     hindernis.laufbild = false;
     hindernis.istDoppelt = false;
 
-    // jedes dritte Hindernis ist eine Fledermaus
     hindernis.istFledermaus = (random(0, 3) == 0);
 
     if (hindernis.istFledermaus)
@@ -81,7 +74,6 @@ void HindernisSpanwnen()
         hindernis.breite = 21;
         hindernis.hoehe = 28;
 
-        // ab Tempo 5: jeder dritte Kaktus ist doppelt so breit
         if (hindernis.geschwindigkeit <= -5.0f && random(0, 3) == 0)
         {
             hindernis.istDoppelt = true;
@@ -92,7 +84,7 @@ void HindernisSpanwnen()
 void ResetEndlessRunner()
 {
     hindernis.geschwindigkeit = START_TEMPO;
-    HindernisSpanwnen();
+    HindernisSpawnen();
 
     spieler1.y = 30;
     spieler1.geschwindigkeit = 0;
@@ -101,19 +93,17 @@ void ResetEndlessRunner()
     spieler1.hoehe = 36;
     verloren = false;
     SpielGestartet = false;
-    JoystickBereit = true; 
-    
+    JoystickBereit = true;
 }
 
-
-void RunnerZeichnen(int Pfeileingabe)
-{   
+void RunnerZeichnen()
+{
     ZeichneGrashalme(grashalm1.x, grashalm1.y, grashalm1.breite);
     zeichneRechteck(0, 0, 255, 255);
-    zeichneLinie(0, 30, 255, 30); 
+    zeichneLinie(0, 30, 255, 30);
     zeichneDino(spieler1.x, spieler1.y, spieler1.laufBild, spieler1.DinoGeduckt);
     arcadeZahl(115, 180, spieler1.aktuellePunkteSpieler1, 5);
-    
+
     if (hindernis.istFledermaus)
     {
         zeichneFledermaus(hindernis.x, hindernis.y, hindernis.laufbild);
@@ -129,7 +119,6 @@ void RunnerZeichnen(int Pfeileingabe)
     if (verloren)
     {
         arcadeText(20, 100, "GAME OVER", 6);
-        SpielGestartet = false;
     }
 }
 
@@ -141,36 +130,34 @@ void AnimationenAktualisieren()
         spieler1.letzteAnimation = aktuelleMillis;
         hindernis.laufbild = !hindernis.laufbild;
         spieler1.laufBild = !spieler1.laufBild;
-        
     }
 }
 void KollisionPruefen()
 {
-   const int nachsicht = NACHSICHT;
+    const int nachsicht = NACHSICHT;
 
-if ((spieler1.x + 5 + nachsicht) < hindernis.x + hindernis.breite - nachsicht &&
-    spieler1.x + spieler1.breite - nachsicht > hindernis.x + nachsicht &&
-    (spieler1.y + 2 + nachsicht) < hindernis.y + hindernis.hoehe - nachsicht &&
-    spieler1.y + spieler1.hoehe - nachsicht > hindernis.y + nachsicht)
-   {
+    if ((spieler1.x + 5 + nachsicht) < hindernis.x + hindernis.breite - nachsicht &&
+        spieler1.x + spieler1.breite - nachsicht > hindernis.x + nachsicht &&
+        (spieler1.y + 2 + nachsicht) < hindernis.y + hindernis.hoehe - nachsicht &&
+        spieler1.y + spieler1.hoehe - nachsicht > hindernis.y + nachsicht)
+    {
         verloren = true;
-        SpielGestartet = false; // Spiel sofort stoppen
+        SpielGestartet = false; 
         JoystickBereit = false;
         return;
-   }
-   else if (hindernis.x + hindernis.breite < spieler1.x && !hindernis.punktGezaehlt)
-    {
-         spieler1.aktuellePunkteSpieler1++; // Punkte erhöhen
-         hindernis.punktGezaehlt = true;
     }
-
+    else if (hindernis.x + hindernis.breite < spieler1.x && !hindernis.punktGezaehlt)
+    {
+        spieler1.aktuellePunkteSpieler1++; 
+        hindernis.punktGezaehlt = true;
+    }
 }
 void BewegungAktualisieren(int Pfeileingabe)
-{    
+{
 
     unsigned long aktuelleMillisBewegung = millis();
     if (!SpielGestartet && JoystickBereit &&
-    (Pfeileingabe < -300 || Pfeileingabe > 300))
+        (Pfeileingabe < -300 || Pfeileingabe > 300))
     {
         if (verloren)
         {
@@ -191,9 +178,9 @@ void BewegungAktualisieren(int Pfeileingabe)
             {
                 hindernis.geschwindigkeit = MAX_TEMPO;
             }
-            HindernisSpanwnen();
+            HindernisSpawnen();
         }
-        
+
         if (Pfeileingabe > 300 && spieler1.y == 30)
         {
             spieler1.DinoGeduckt = true;
@@ -210,7 +197,6 @@ void BewegungAktualisieren(int Pfeileingabe)
             spieler1.geschwindigkeit = SPRUNGKRAFT;
         }
 
-        
         if (Pfeileingabe > 300 && spieler1.y > 30)
         {
             spieler1.geschwindigkeit -= SCHNELLFALLEN;
@@ -226,7 +212,6 @@ void BewegungAktualisieren(int Pfeileingabe)
         }
     }
 }
-    
 
 void loopEndlessRunner()
 {
@@ -243,12 +228,7 @@ void loopEndlessRunner()
     if (SpielGestartet)
     {
         KollisionPruefen();
-    }  
+    }
     AnimationenAktualisieren();
-    RunnerZeichnen(Pfeileingabe);
-    Serial.println(Pfeileingabe);
+    RunnerZeichnen();
 }
-
-
-
-

@@ -43,18 +43,17 @@ struct JoystickWerte
     int y;
 };
 
-unsigned long jetzt = 0;
 bool auswahlbereit = true;
-JoystickWerte Werte {0, 0};
+JoystickWerte Werte{0, 0};
 const int MAX_ASTEROIDEN = 40;
 const int MAX_SCHUESSE = 10;
 const int MAX_LEBEN = 3;
-const int FELD_OBEN = 230; 
-// Steuerung
-const int   JOY_MITTE      = 1850;   // Ruhewert des Joysticks
-const int   DREH_TOTZONE   = 400;    // so weit muss man links/rechts drücken, bis es dreht
-const int   SCHUB_SCHWELLE = 800;    // so weit muss man nach oben drücken für Schub
-const float DREH_SCHRITT   = 0.084f; // Drehung pro 20 ms (≈ 1,5 s für eine volle Umdrehung)
+const int FELD_OBEN = 230;
+
+const int JOY_MITTE = 1850;
+const int DREH_TOTZONE = 400;
+const int SCHUB_SCHWELLE = 800;
+const float DREH_SCHRITT = 0.084f;
 const int GROSS = 18;
 const int MITTEL = 12;
 const int KLEIN = 7;
@@ -62,26 +61,24 @@ const int PunkteGROSS = 20;
 const int PunkteMITTEL = 50;
 const int PunkteKLEIN = 100;
 int Tasterpin = 2;
-static bool verloren = false; 
+static bool verloren = false;
 
-int aktuelleWelle = 0;            
-int nochZuSpawnen = 0;            
-unsigned long letzterSpawn = 0;  
-unsigned long wellenStart = 0;   
+int aktuelleWelle = 0;
+int nochZuSpawnen = 0;
+unsigned long letzterSpawn = 0;
+unsigned long wellenStart = 0;
 Asteroid Asteroid1[MAX_ASTEROIDEN] = {};
-Raumschiff Raumschiff1
-{
-    128, 128,       // Mittelpunkt
-    15, 10,         // Höhe und Breite der Basis
-    0.0f, 0.0f,     // Geschwindigkeit
-    0.0f ,           // Winkel
-    MAX_LEBEN, 0       // Leben und Punkte
+Raumschiff Raumschiff1{
+    128, 128,    // Mittelpunkt
+    15, 10,      // Höhe und Breite der Basis
+    0.0f, 0.0f,  // Geschwindigkeit
+    0.0f,        // Winkel
+    MAX_LEBEN, 0 // Leben und Punkte
 };
 Schuesse Schuss[MAX_SCHUESSE]{};
 void AsteroidsSpawnen(Asteroid &Asteroid1);
 void ResetAsteroids()
 {
-    jetzt = millis();
     Raumschiff1.x = 128;
     Raumschiff1.y = 128;
     Raumschiff1.GeschwindigkeitX = 0.0f;
@@ -100,9 +97,7 @@ void ResetAsteroids()
     {
         Schuss[i].aktiv = false;
     }
-
 }
-
 
 JoystickWerte JoysticksEinlesen()
 {
@@ -115,173 +110,25 @@ JoystickWerte JoysticksEinlesen()
 }
 
 
-// Drei Punkte relativ zur Schiffsmitte drehen.
-// Anschließend die fertigen Punkte zum Zeichnen übergeben.
-void DreieckTeilDrehen(
-    float linksX, float linksY,
-    float obenX, float obenY,
-    float rechtsX, float rechtsY)
-{
-    float c = cos(Raumschiff1.Winkel);
-    float s = sin(Raumschiff1.Winkel);
-
-    float linksNeuX = linksX * c - linksY * s;
-    float linksNeuY = linksX * s + linksY * c;
-
-    float obenNeuX = obenX * c - obenY * s;
-    float obenNeuY = obenX * s + obenY * c;
-
-    float rechtsNeuX = rechtsX * c - rechtsY * s;
-    float rechtsNeuY = rechtsX * s + rechtsY * c;
-
-    zeichneDreieck(
-        Raumschiff1.x + linksNeuX,
-        Raumschiff1.y + linksNeuY,
-
-        Raumschiff1.x + obenNeuX,
-        Raumschiff1.y + obenNeuY,
-
-        Raumschiff1.x + rechtsNeuX,
-        Raumschiff1.y + rechtsNeuY
-    );
-}
-
-
-void RechteckTeilDrehen(
-    float mitteX,
-    float mitteY,
-    float Breite,
-    float Hoehe)
-{
-    float LinksObenX = mitteX - Breite / 2.0f;
-    float LinksObenY = mitteY + Hoehe / 2.0f;
-
-    float LinksUntenX = mitteX - Breite / 2.0f;
-    float LinksUntenY = mitteY - Hoehe / 2.0f;
-
-    float RechtsObenX = mitteX + Breite / 2.0f;
-    float RechtsObenY = mitteY + Hoehe / 2.0f;
-
-    float RechtsUntenX = mitteX + Breite / 2.0f;
-    float RechtsUntenY = mitteY - Hoehe / 2.0f;
-
-    float c = cos(Raumschiff1.Winkel);
-    float s = sin(Raumschiff1.Winkel);
-
-    float LinksObenXNeu = LinksObenX * c - LinksObenY * s;
-    float LinksObenYNeu = LinksObenX * s + LinksObenY * c;
-
-    float LinksUntenXNeu = LinksUntenX * c - LinksUntenY * s;
-    float LinksUntenYNeu = LinksUntenX * s + LinksUntenY * c;
-
-    float RechtsObenXNeu = RechtsObenX * c - RechtsObenY * s;
-    float RechtsObenYNeu = RechtsObenX * s + RechtsObenY * c;
-
-    float RechtsUntenXNeu = RechtsUntenX * c - RechtsUntenY * s;
-    float RechtsUntenYNeu = RechtsUntenX * s + RechtsUntenY * c;
-
-    RechteckZeichnen(
-        Raumschiff1.x + LinksUntenXNeu,
-        Raumschiff1.y + LinksUntenYNeu,
-
-        Raumschiff1.x + LinksObenXNeu,
-        Raumschiff1.y + LinksObenYNeu,
-
-        Raumschiff1.x + RechtsUntenXNeu,
-        Raumschiff1.y + RechtsUntenYNeu,
-
-        Raumschiff1.x + RechtsObenXNeu,
-        Raumschiff1.y + RechtsObenYNeu
-    );
-}
-
-
-void BasisDrehen()
-{
-    RechteckTeilDrehen(
-        0,
-        0,
-        Raumschiff1.Breite,
-        Raumschiff1.Hoehe
-    );
-}
-
-
-void DachDrehen()
-{
-    float halbeBreite = Raumschiff1.Breite / 2.0f;
-    float oberkante = Raumschiff1.Hoehe / 2.0f;
-    float dachHoehe = 15;
-
-    DreieckTeilDrehen(
-        -halbeBreite, oberkante,
-        0, oberkante + dachHoehe,
-        halbeBreite, oberkante
-    );
-}
-
-
-void FluegelDrehen()
-{
-    float halbeBreite = Raumschiff1.Breite / 2.0f;
-    float unterkante = -Raumschiff1.Hoehe / 2.0f;
-
-    float fluegelBreite = 12;
-    float fluegelAnsatzY = 2;
-
-    // Linker Flügel
-    DreieckTeilDrehen(
-        -halbeBreite, fluegelAnsatzY,
-        -halbeBreite - fluegelBreite, unterkante - 4,
-        -halbeBreite, unterkante
-    );
-
-    // Rechter Flügel
-    DreieckTeilDrehen(
-        halbeBreite, fluegelAnsatzY,
-        halbeBreite + fluegelBreite, unterkante - 4,
-        halbeBreite, unterkante
-    );
-}
-
-
-void FensterDrehen()
 {
     // Fenster liegt 5 Einheiten oberhalb der Schiffsmitte.
     RechteckTeilDrehen(
         0,
         5,
         10,
-        10
-    );
+        10);
 }
 
 
-void AntriebDrehen()
-{
-    float unterkante = -Raumschiff1.Hoehe / 2.0f;
-
-    float antriebBreite = 10;
-    float antriebHoehe = 6;
-
-    // Die obere Kante des Antriebs liegt direkt
-    // an der unteren Kante der Basis.
-    RechteckTeilDrehen(
-        0,
-        unterkante - antriebHoehe / 2.0f,
-        antriebBreite,
-        antriebHoehe
-    );
-}
 
 void SchiffZeichnen()
 {
-    //Spitze      (0/12)
-    //Rechtsunten (8/-8)
-    //Kerberechts (3/-8)
-    //Kerbe links (-3/-8)
-    //Linksunten  (-8/-8)
-    //Kerbe       (0/-4)
+    // Spitze      (0/12)
+    // Rechtsunten (8/-8)
+    // Kerberechts (3/-8)
+    // Kerbe links (-3/-8)
+    // Linksunten  (-8/-8)
+    // Kerbe       (0/-4)
     float c = cos(Raumschiff1.Winkel);
     float s = sin(Raumschiff1.Winkel);
     float spitzeX = Raumschiff1.x + 0 * c - 12 * s;
@@ -309,13 +156,11 @@ void SchiffZeichnen()
     zeichneLinie(kerbeLinksX, kerbeLinksY, linksUntenX, linksUntenY);
     zeichneLinie(linksUntenX, linksUntenY, spitzeX, spitzeY);
 }
-// positiv = Joystick nach LINKS, negativ = nach RECHTS
+
 int joystickLinksRechts()
 {
     return JOY_MITTE - Werte.y;
 }
-
-// positiv = Joystick nach OBEN
 int joystickOben()
 {
     return JOY_MITTE - Werte.x;
@@ -326,7 +171,6 @@ int joystickUnten()
 }
 void RaumschiffDrehen()
 {
-    // Drehen im festen Takt, damit es immer gleich schnell ist
     unsigned long jetzt = millis();
     static unsigned long letzteDrehung = 0;
     if (jetzt - letzteDrehung >= 20)
@@ -336,11 +180,11 @@ void RaumschiffDrehen()
         int lr = joystickLinksRechts();
         if (lr > DREH_TOTZONE)
         {
-            Raumschiff1.Winkel += DREH_SCHRITT;   // nach links drehen
+            Raumschiff1.Winkel += DREH_SCHRITT; // nach links 
         }
         else if (lr < -DREH_TOTZONE)
         {
-            Raumschiff1.Winkel -= DREH_SCHRITT;   // nach rechts drehen
+            Raumschiff1.Winkel -= DREH_SCHRITT; // nach rechts 
         }
     }
 
@@ -348,10 +192,8 @@ void RaumschiffDrehen()
 }
 void SchubDrehen()
 {
-    // Unterkante deines Antriebs
     float antriebUnten = -8;
 
-    // Flamme relativ zur Schiffsmitte
     float linksX = -3;
     float linksY = antriebUnten;
 
@@ -372,10 +214,8 @@ void SchubDrehen()
         Raumschiff1.y + spitzeX * s + spitzeY * c,
 
         Raumschiff1.x + rechtsX * c - rechtsY * s,
-        Raumschiff1.y + rechtsX * s + rechtsY * c
-    );
+        Raumschiff1.y + rechtsX * s + rechtsY * c);
 }
-
 
 void GameOver()
 {
@@ -401,7 +241,7 @@ void GameOver()
     if (textSichtbar)
     {
         arcadeTextMitte(90, "SCHIESSEN ZUM NEUSTART", 2);
-    } 
+    }
 
     if (digitalRead(Tasterpin) == LOW)
     {
@@ -420,7 +260,7 @@ void RaumschiffBewegen()
 
     bool schub = (joystickOben() > SCHUB_SCHWELLE);
     bool bremse = (joystickUnten() > SCHUB_SCHWELLE);
-    if(schub)
+    if (schub)
     {
         SchubDrehen();
     }
@@ -437,19 +277,19 @@ void RaumschiffBewegen()
             float maxGeschwindigkeit = 3.0f;
             float speed = sqrt(Raumschiff1.GeschwindigkeitX * Raumschiff1.GeschwindigkeitX +
                                Raumschiff1.GeschwindigkeitY * Raumschiff1.GeschwindigkeitY);
-            if(speed > maxGeschwindigkeit)
+            if (speed > maxGeschwindigkeit)
             {
                 Raumschiff1.GeschwindigkeitX = (Raumschiff1.GeschwindigkeitX / speed) * maxGeschwindigkeit;
                 Raumschiff1.GeschwindigkeitY = (Raumschiff1.GeschwindigkeitY / speed) * maxGeschwindigkeit;
             }
-        } 
+        }
         else if (bremse)
         {
             Raumschiff1.GeschwindigkeitX *= 0.95f;
             Raumschiff1.GeschwindigkeitY *= 0.95f;
         }
-        
-        else 
+
+        else
         {
             Raumschiff1.GeschwindigkeitX *= 0.993f;
             Raumschiff1.GeschwindigkeitY *= 0.993f;
@@ -476,7 +316,7 @@ void RaumschiffBewegen()
 }
 
 bool RaumschiffKollisionUeberpruefen(const Asteroid &Asteroid1,
-                      const Raumschiff &Raumschiff1)
+                                     const Raumschiff &Raumschiff1)
 {
     float AbstandX = Raumschiff1.x - Asteroid1.x;
     float AbstandY = Raumschiff1.y - Asteroid1.y;
@@ -484,43 +324,40 @@ bool RaumschiffKollisionUeberpruefen(const Asteroid &Asteroid1,
     float radiusSchiff = 8.0f;
     float radiusAsteroid = Asteroid1.groesse;
 
-
-    return AbstandX * AbstandX + AbstandY * AbstandY 
-           <= (radiusSchiff + radiusAsteroid) 
-            * (radiusSchiff + radiusAsteroid);
+    return AbstandX * AbstandX + AbstandY * AbstandY <= (radiusSchiff + radiusAsteroid) * (radiusSchiff + radiusAsteroid);
 }
 
 void AsteroidsSpawnen(Asteroid &Asteroid1)
 {
     float startXLinks = 0;
-    float startYLinks = random(0,FELD_OBEN + 1);
-    float startXOben = random(0,256);
+    float startYLinks = random(0, FELD_OBEN + 1);
+    float startXOben = random(0, 256);
     float startYOben = FELD_OBEN;
     float startXRechts = 255;
-    float startYRechts = random(0,FELD_OBEN + 1);
-    float startXUnten = random(0,256);
+    float startYRechts = random(0, FELD_OBEN + 1);
+    float startXUnten = random(0, 256);
     float startYUnten = 0;
-    Asteroid1.groesse = GROSS;  
-    int seite = random(0,4);
-    if(seite == 0)
+    Asteroid1.groesse = GROSS;
+    int seite = random(0, 4);
+    if (seite == 0)
     {
-            Asteroid1.x = startXLinks;
-            Asteroid1.y = startYLinks;
-            Asteroid1.AsteroidAktiv = true;
+        Asteroid1.x = startXLinks;
+        Asteroid1.y = startYLinks;
+        Asteroid1.AsteroidAktiv = true;
     }
-    else if(seite == 1)
+    else if (seite == 1)
     {
         Asteroid1.x = startXOben;
         Asteroid1.y = startYOben;
         Asteroid1.AsteroidAktiv = true;
     }
-    else if(seite == 2)
+    else if (seite == 2)
     {
         Asteroid1.x = startXRechts;
         Asteroid1.y = startYRechts;
         Asteroid1.AsteroidAktiv = true;
     }
-    else if(seite == 3)
+    else if (seite == 3)
     {
         Asteroid1.x = startXUnten;
         Asteroid1.y = startYUnten;
@@ -529,27 +366,27 @@ void AsteroidsSpawnen(Asteroid &Asteroid1)
     float richtungX = Raumschiff1.x - Asteroid1.x;
     float richtungY = Raumschiff1.y - Asteroid1.y;
     float laenge = sqrt(richtungX * richtungX + richtungY * richtungY);
-    float faktor = 1.0f + 0.15f * (aktuelleWelle - 1);   // Welle 1: 1.0, Welle 2: 1.15, Welle 3: 1.3 ...
+    float faktor = 1.0f + 0.15f * (aktuelleWelle - 1); // Welle 1: 1.0, Welle 2: 1.15, Welle 3: 1.3 und so weiter
     if (faktor > 2.5f)
     {
-        faktor = 2.5f;                                  // nicht unendlich schnell
+        faktor = 2.5f; 
     }
-    float Geschwindigkeit = random(30, 70) / 100.0f * faktor;
+    float Geschwindigkeit = random(40, 81) / 100.0f * faktor;
     Asteroid1.geschwindigkeitX = (richtungX / laenge) * Geschwindigkeit;
     Asteroid1.geschwindigkeitY = (richtungY / laenge) * Geschwindigkeit;
-}  
+}
 
 void RaumschiffKollisionErkannt()
 {
-    for(int i = 0; i < MAX_ASTEROIDEN; i++)
+    for (int i = 0; i < MAX_ASTEROIDEN; i++)
     {
-        if(Asteroid1[i].AsteroidAktiv)
+        if (Asteroid1[i].AsteroidAktiv)
         {
-            if(RaumschiffKollisionUeberpruefen(Asteroid1[i], Raumschiff1))
+            if (RaumschiffKollisionUeberpruefen(Asteroid1[i], Raumschiff1))
             {
                 Raumschiff1.leben--;
                 Asteroid1[i].AsteroidAktiv = false;
-                if(Raumschiff1.leben <= 0)
+                if (Raumschiff1.leben <= 0)
                 {
                     verloren = true;
                     GameOverSound();
@@ -565,17 +402,16 @@ void AsteroidsBewegen()
     static unsigned long letzteBewegung = 0;
     unsigned long jetzt = millis();
 
-    
-        if(jetzt - letzteBewegung >= 20)
+    if (jetzt - letzteBewegung >= 20)
+    {
+        letzteBewegung = jetzt;
+        for (int i = 0; i < MAX_ASTEROIDEN; i++)
         {
-            letzteBewegung = jetzt;
-            for(int i = 0; i < MAX_ASTEROIDEN; i++)
-        {   
-            if(Asteroid1[i].AsteroidAktiv)
+            if (Asteroid1[i].AsteroidAktiv)
             {
                 Asteroid1[i].x += Asteroid1[i].geschwindigkeitX;
                 Asteroid1[i].y += Asteroid1[i].geschwindigkeitY;
-            
+
                 if (Asteroid1[i].x > 255)
                 {
                     Asteroid1[i].x = 0;
@@ -598,9 +434,9 @@ void AsteroidsBewegen()
 }
 void zeichneAsteroid()
 {
-    for(int i = 0; i < MAX_ASTEROIDEN; i++)
+    for (int i = 0; i < MAX_ASTEROIDEN; i++)
     {
-        if(Asteroid1[i].AsteroidAktiv)
+        if (Asteroid1[i].AsteroidAktiv)
         {
             zeichneAsteroidZeichnen(Asteroid1[i].x, Asteroid1[i].y, Asteroid1[i].groesse);
         }
@@ -632,73 +468,71 @@ void SchussSpawnen()
     float richtungX = -sin(Raumschiff1.Winkel);
     float richtungY = cos(Raumschiff1.Winkel);
     float abstandSpitze = 12;
-    for(int i = 0; i < MAX_SCHUESSE; i++)
+    for (int i = 0; i < MAX_SCHUESSE; i++)
     {
-        if(!Schuss[i].aktiv)
+        if (!Schuss[i].aktiv)
         {
             Schuss[i].x = Raumschiff1.x + richtungX * abstandSpitze;
             Schuss[i].y = Raumschiff1.y + richtungY * abstandSpitze;
-            Schuss[i].geschwindigkeitX = richtungX * 3.0;
-            Schuss[i].geschwindigkeitY = richtungY * 3.0;
+            Schuss[i].geschwindigkeitX = richtungX * 3.0 + Raumschiff1.GeschwindigkeitX;
+            Schuss[i].geschwindigkeitY = richtungY * 3.0 + Raumschiff1.GeschwindigkeitY;
             Schuss[i].aktiv = true;
             SchussSound();
             break;
         }
     }
-    
-
 }
 void SchussBewegen()
 {
     unsigned long jetzt = millis();
     static unsigned long letzteBewegung = 0;
-    if(jetzt - letzteBewegung >= 20)
+    if (jetzt - letzteBewegung >= 20)
     {
         letzteBewegung = jetzt;
-        for(int i = 0; i < MAX_SCHUESSE; i++)
+        for (int i = 0; i < MAX_SCHUESSE; i++)
         {
-            if(Schuss[i].aktiv)
+            if (Schuss[i].aktiv)
             {
                 Schuss[i].x += Schuss[i].geschwindigkeitX;
                 Schuss[i].y += Schuss[i].geschwindigkeitY;
-                if(Schuss[i].x > 255)
+                if (Schuss[i].x > 255)
                 {
                     Schuss[i].aktiv = false;
                 }
-                if(Schuss[i].x < 0)
+                if (Schuss[i].x < 0)
                 {
                     Schuss[i].aktiv = false;
                 }
-                if(Schuss[i].y > FELD_OBEN)
+                if (Schuss[i].y > FELD_OBEN)
                 {
                     Schuss[i].aktiv = false;
                 }
-                if(Schuss[i].y < 0)
+                if (Schuss[i].y < 0)
                 {
                     Schuss[i].aktiv = false;
                 }
             }
         }
-    }  
+    }
 }
 void SchussZeichnen()
 {
-    for(int i = 0; i < MAX_SCHUESSE; i++)
+    for (int i = 0; i < MAX_SCHUESSE; i++)
     {
-        if(Schuss[i].aktiv)
+        if (Schuss[i].aktiv)
         {
             zeichneKreis(Schuss[i].x, Schuss[i].y, 2);
         }
-    }    
+    }
 }
 void SchussAusloesen()
 {
-    if(digitalRead(Tasterpin) == HIGH && auswahlbereit)
+    if (digitalRead(Tasterpin) == HIGH && auswahlbereit)
     {
         SchussSpawnen();
         auswahlbereit = false;
     }
-    if(digitalRead(Tasterpin) == LOW)
+    if (digitalRead(Tasterpin) == LOW)
     {
         auswahlbereit = true;
     }
@@ -710,43 +544,44 @@ bool alleAsteroidenWeg()
     {
         if (Asteroid1[i].AsteroidAktiv)
         {
-            return false;   // einen aktiven gefunden → NICHT alle weg
+            return false; // wenn ein aktiver Asteroid gefunden wurde, gibt es noch Asteroiden
         }
     }
-    return true;            // keinen gefunden → alle weg
+    return true; // wenn kein aktiver Asteroid gefunden wurde, sind alle weg
 }
 void AsteroidsAktualisieren()
 {
     unsigned long jetzt = millis();
-
-    // Teil 1: Neue Welle starten?
+    // Welle soll erst starten, wenn alle Asteroiden weg sind und keine mehr spawnen müssen
     if (alleAsteroidenWeg() && nochZuSpawnen == 0)
     {
         aktuelleWelle++;
-        nochZuSpawnen = 2 + aktuelleWelle;   
+        nochZuSpawnen = 2 + aktuelleWelle;
         if (nochZuSpawnen > 7)
         {
-            nochZuSpawnen = 7;               
+            nochZuSpawnen = 7;
         }
         letzterSpawn = jetzt;
         wellenStart = jetzt;
     }
+    // Asteroiden nur spawnen, wenn noch welche übrig sind, und 2 Sekunden seit dem letzten Spawn vergangen sind.
+    // Erster Asteroid spawnt aber auch erst nach 2 Sekunden, perfekt dafür dass der Wellentext noch angezeigt wird.
     if (nochZuSpawnen > 0 && jetzt - letzterSpawn >= 2000)
     {
         for (int i = 0; i < MAX_ASTEROIDEN; i++)
         {
-            if (!Asteroid1[i].AsteroidAktiv)   
+            if (!Asteroid1[i].AsteroidAktiv)
             {
                 AsteroidsSpawnen(Asteroid1[i]);
                 nochZuSpawnen--;
                 letzterSpawn = jetzt;
-                break;                         
+                break;
             }
         }
     }
 }
 bool SchussKollisionPruefen(const Asteroid &Asteroid1,
-                           const Schuesse &schuss)
+                            const Schuesse &schuss)
 {
     float AbstandX = schuss.x - Asteroid1.x;
     float AbstandY = schuss.y - Asteroid1.y;
@@ -754,43 +589,41 @@ bool SchussKollisionPruefen(const Asteroid &Asteroid1,
     float RadiusSchuss = 2.0f;
     float RadiusAsteroid = Asteroid1.groesse;
 
-    return AbstandX * AbstandX + AbstandY * AbstandY
-           <= (RadiusAsteroid + RadiusSchuss)
-            * (RadiusAsteroid + RadiusSchuss);
+    return AbstandX * AbstandX + AbstandY * AbstandY <= (RadiusAsteroid + RadiusSchuss) * (RadiusAsteroid + RadiusSchuss);
 }
 
 void KleinereAsteroidenSpawnen(Asteroid &getroffener)
 {
     int kleinereGroesse = MITTEL;
-    getroffener.geschwindigkeitX = random(-5,6) / 10.0;
-    getroffener.geschwindigkeitY = random(-5,6) / 10.0;
-    if(getroffener.groesse == GROSS)
+    getroffener.geschwindigkeitX = random(-5, 6) / 10.0;
+    getroffener.geschwindigkeitY = random(-5, 6) / 10.0;
+    if (getroffener.groesse == GROSS)
     {
         getroffener.groesse = MITTEL;
         kleinereGroesse = MITTEL;
     }
-    else if(getroffener.groesse == MITTEL)
+    else if (getroffener.groesse == MITTEL)
     {
         getroffener.groesse = KLEIN;
         kleinereGroesse = KLEIN;
     }
-    else if(getroffener.groesse == KLEIN)
-    { 
+    else if (getroffener.groesse == KLEIN)
+    {
         return;
     }
-    
+
     float startX = getroffener.x;
     float startY = getroffener.y;
-    
-    for(int i = 0; i < MAX_ASTEROIDEN; i++)
+
+    for (int i = 0; i < MAX_ASTEROIDEN; i++)
     {
-        if(!Asteroid1[i].AsteroidAktiv)
+        if (!Asteroid1[i].AsteroidAktiv)
         {
             Asteroid1[i].x = startX;
             Asteroid1[i].y = startY;
             Asteroid1[i].groesse = kleinereGroesse;
-            Asteroid1[i].geschwindigkeitX = random(-5,6) / 10.0;
-            Asteroid1[i].geschwindigkeitY = random(-5,6) / 10.0;
+            Asteroid1[i].geschwindigkeitX = random(-5, 6) / 10.0;
+            Asteroid1[i].geschwindigkeitY = random(-5, 6) / 10.0;
             Asteroid1[i].AsteroidAktiv = true;
             break;
         }
@@ -798,15 +631,15 @@ void KleinereAsteroidenSpawnen(Asteroid &getroffener)
 }
 void PunkteBerechnen(Asteroid &getroffener)
 {
-    if(getroffener.groesse == GROSS)
+    if (getroffener.groesse == GROSS)
     {
         Raumschiff1.Punkte += PunkteGROSS;
     }
-    else if(getroffener.groesse == MITTEL)
+    else if (getroffener.groesse == MITTEL)
     {
         Raumschiff1.Punkte += PunkteMITTEL;
     }
-    else if(getroffener.groesse == KLEIN)
+    else if (getroffener.groesse == KLEIN)
     {
         Raumschiff1.Punkte += PunkteKLEIN;
     }
@@ -815,12 +648,12 @@ void SchussKollisionErkannt()
 {
     for (int i = 0; i < MAX_SCHUESSE; i++)
     {
-        if(Schuss[i].aktiv)
+        if (Schuss[i].aktiv)
         {
 
             for (int j = 0; j < MAX_ASTEROIDEN; j++)
             {
-                if(Asteroid1[j].AsteroidAktiv)
+                if (Asteroid1[j].AsteroidAktiv)
                 {
                     if (SchussKollisionPruefen(Asteroid1[j], Schuss[i]))
                     {
@@ -837,7 +670,7 @@ void SchussKollisionErkannt()
                         break;
                     }
                 }
-            } 
+            }
         }
     }
 }
@@ -850,13 +683,16 @@ void loopAsteroids()
     }
 
     Werte = JoysticksEinlesen();
+    SchussAusloesen();
+
+    RaumschiffDrehen();
     RaumschiffBewegen();
     AsteroidsBewegen();
+    SchussBewegen();
     RaumschiffKollisionErkannt();
     SchussKollisionErkannt();
-    zeichneAsteroids();
-    SchussAusloesen();
-    SchussBewegen();
-    SchussZeichnen();
     AsteroidsAktualisieren();
+
+    zeichneAsteroids();
+    SchussZeichnen();
 }

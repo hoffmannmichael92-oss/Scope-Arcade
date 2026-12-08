@@ -1,7 +1,7 @@
 #include "ArcadeFont.h"
 #include "Display.h"
 
-// Ziffern 0-9, je 5 Zeilen von oben nach unten
+
 static const uint8_t ZIFFERN[10][5] = {
     {7, 5, 5, 5, 7},   //0
     {2, 6, 2, 2, 7},   //1
@@ -113,7 +113,7 @@ void arcadeBuchstaben(int x, int y, char buchstabe, int skala)
 {
     if (buchstabe < 'A' || buchstabe > 'Z')
     {
-        return; // Ungültiger Buchstabe
+        return; 
     }
     zeichenZeichnen(x, y, BUCHSTABEN[buchstabe - 'A'], skala);
 }
@@ -165,7 +165,7 @@ void arcadeZahl(int x, int y, int zahl, int skala)
         position = position - abstand;
     }
 }
-// Wie breit ein Text auf dem Bildschirm ist
+
 int arcadeTextBreite(const char* text, int skala)
 {
     int anzahl = 0;
@@ -177,11 +177,11 @@ int arcadeTextBreite(const char* text, int skala)
     {
         return 0;
     }
-    // jedes Zeichen 4*skala, aber nach dem letzten keine Lücke
+
     return anzahl * 4 * skala - skala - 1;
 }
 
-// Text waagrecht in die Bildschirmmitte setzen
+
 void arcadeTextMitte(int y, const char* text, int skala)
 {
     int x = (256 - arcadeTextBreite(text, skala)) / 2;
@@ -198,7 +198,7 @@ void Zahlenumrandung(int x, int y, int skala, int Punkte)
     int hoehe = 4 * skala;
 
     zeichneRechteck(StartX - RandAbstand, StartY - RandAbstand, breite + RandAbstand * 2, hoehe + RandAbstand * 2);
-    //je nachdem wie viele stellen die Zahl hat, soll die Breite des Rechtecks größer werden. 
+ 
 }
 
 uint8_t StellenZaehlen(int zahl)
