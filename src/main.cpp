@@ -228,21 +228,6 @@ void loop()
             spielZustand = 9;
         }
     }
-    else if(spielZustand == 12)
-    {
-        loopBeamJumpers();
-        if (digitalRead(5) == LOW)
-        {
-            auswahlBereit = true;
-        }
-        if (digitalRead(5) == HIGH && auswahlBereit)
-        {
-            auswahlBereit = false;
-            ResetBeamJumpers();
-            MenueAuswahlTon();
-            spielZustand = 9;
-        }
-    }
 
 
 }

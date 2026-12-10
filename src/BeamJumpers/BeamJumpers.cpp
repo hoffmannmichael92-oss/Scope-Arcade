@@ -2,6 +2,7 @@
 #include "Display.h"
 #include "VectorFont.h"
 #include "Spieler.h"
+#include "Level.h"
 
 static Spieler spieler1 = { 50, 30, 10, 10, 0, 0, 3, true, true };
 static Spieler spieler2 = { 100, 30, 10, 10, 0, 0, 3, false, true };
@@ -21,7 +22,7 @@ static JoystickWerte JoysticksEinlesen(int pinX, int pinY)
 
 static int joystickLinksRechts(JoystickWerte Werte)
 {
-    return JOY_MITTE - Werte.y;
+    return Werte.y - JOY_MITTE;
 }
 
 static int joystickOben(JoystickWerte Werte)
@@ -59,11 +60,13 @@ static void springen(Spieler &s, int joyOben)
     }
     s.y += s.geschwindigkeitY; 
     s.geschwindigkeitY -= SCHWERKRAFT;
-    if(s.y <= BODEN_Y)
+    if(s.geschwindigkeitY <= 0)
     {
-        s.y = BODEN_Y;
-        s.geschwindigkeitY = 0.0f;
-        s.amBoden = true;
+        if(istSolide(s.x, s.y) || istSolide(s.x + s.breite -1, s.y))
+        {
+            s.geschwindigkeitY = 0;
+            s.amBoden = true;
+        }
     }
     if(joyOben < SCHWELLEJOYSTICK && s.amBoden)
     {
@@ -80,7 +83,7 @@ static void SpielerAktualisieren(Spieler &s, int joyLR, int joyOben)
 
 static void zeichneBeamJumpers()
 {
-    zeichneBoden(0, 0, 255, 30, 10);
+    levelZeichnen(0);
     spielerZeichnen(spieler1, 0, 1, spieler1.blickRechts);
     spielerZeichnen(spieler2, 0, 2, spieler2.blickRechts);
 }
@@ -92,12 +95,19 @@ void ResetBeamJumpers()
     spieler1.geschwindigkeitX = 0.0f;
     spieler1.geschwindigkeitY = 0.0f;
     spieler1.amBoden = true;
-
+    spieler1.blickRechts = true;
+    spieler1.sprungbereit = true;
+    spieler1.leben = 3;
     spieler2.x = 100;
     spieler2.y = 30;
     spieler2.geschwindigkeitX = 0.0f;
     spieler2.geschwindigkeitY = 0.0f;
     spieler2.amBoden = true;
+    spieler2.blickRechts = false;
+    spieler2.sprungbereit = true;
+    spieler2.leben = 3;
+
+
 }
 
 

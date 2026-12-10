@@ -1102,14 +1102,3 @@ void zeichneLeben(float g, int leben)
     }
 }
 
-void zeichneBoden(int x, int y, int breite, int hoehe, int segmente)
-{
-    for(int i = 0; i < segmente; i++)
-    {
-        int segmentBreite = breite / segmente;
-        int segmentX = x + i * segmentBreite;
-        zeichneLinie(segmentX, y, segmentX + segmentBreite, y + hoehe);
-        zeichneLinie(segmentX + segmentBreite, y, segmentX, y + hoehe);
-    }
-    zeichneLinie(x, y + hoehe, x + breite, y + hoehe);
-}
