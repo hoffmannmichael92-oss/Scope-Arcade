@@ -103,3 +103,5 @@ void zeichneSchub(
     float rechtsX, float rechtsY);
 
 void zeichneLeben(float g, int leben);
+
+void zeichneBoden(int x, int y, int breite, int hoehe, int segmente);

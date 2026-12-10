@@ -1,0 +1,119 @@
+#include "BeamJumpers.h"
+#include "Display.h"
+#include "VectorFont.h"
+#include "Spieler.h"
+
+static Spieler spieler1 = { 50, 30, 10, 10, 0, 0, 3, true, true };
+static Spieler spieler2 = { 100, 30, 10, 10, 0, 0, 3, false, true };
+static const int JOY_MITTE = 1850;
+static const float SCHWERKRAFT = 0.2f;
+static const float SPRUNGKRAFT = 5.0f;
+static const int BODEN_Y = 30;
+static const int SCHWELLEJOYSTICK = 200;
+
+static JoystickWerte JoysticksEinlesen(int pinX, int pinY)
+{
+    JoystickWerte Werte;
+    Werte.x = analogRead(pinX);
+    Werte.y = analogRead(pinY);
+    return Werte;
+}
+
+static int joystickLinksRechts(JoystickWerte Werte)
+{
+    return JOY_MITTE - Werte.y;
+}
+
+static int joystickOben(JoystickWerte Werte)
+{
+    return JOY_MITTE - Werte.x;
+}
+
+
+static void laufen(Spieler &s, int joyLR)
+{
+    if (joyLR > SCHWELLEJOYSTICK)
+    {
+        s.geschwindigkeitX = 1.5f;
+        s.blickRechts = true;
+    }
+    else if (joyLR < -SCHWELLEJOYSTICK)
+    {
+        s.geschwindigkeitX = -1.5f;
+        s.blickRechts = false;
+    }
+    else
+    {
+        s.geschwindigkeitX = 0.0f;
+    }
+    s.x += s.geschwindigkeitX;     
+}
+
+static void springen(Spieler &s, int joyOben)
+{
+    if(joyOben > SCHWELLEJOYSTICK && s.amBoden && s.sprungbereit)
+    {
+        s.geschwindigkeitY = SPRUNGKRAFT; 
+        s.amBoden = false;
+        s.sprungbereit = false;       
+    }
+    s.y += s.geschwindigkeitY; 
+    s.geschwindigkeitY -= SCHWERKRAFT;
+    if(s.y <= BODEN_Y)
+    {
+        s.y = BODEN_Y;
+        s.geschwindigkeitY = 0.0f;
+        s.amBoden = true;
+    }
+    if(joyOben < SCHWELLEJOYSTICK && s.amBoden)
+    {
+        s.sprungbereit = true;
+    }
+}
+
+static void SpielerAktualisieren(Spieler &s, int joyLR, int joyOben)
+{
+    laufen(s, joyLR);
+    springen(s, joyOben);
+}
+
+
+static void zeichneBeamJumpers()
+{
+    zeichneBoden(0, 0, 255, 30, 10);
+    spielerZeichnen(spieler1, 0, 1, spieler1.blickRechts);
+    spielerZeichnen(spieler2, 0, 2, spieler2.blickRechts);
+}
+
+void ResetBeamJumpers()
+{
+    spieler1.x = 50;
+    spieler1.y = 30;
+    spieler1.geschwindigkeitX = 0.0f;
+    spieler1.geschwindigkeitY = 0.0f;
+    spieler1.amBoden = true;
+
+    spieler2.x = 100;
+    spieler2.y = 30;
+    spieler2.geschwindigkeitX = 0.0f;
+    spieler2.geschwindigkeitY = 0.0f;
+    spieler2.amBoden = true;
+}
+
+
+void loopBeamJumpers()
+{
+    JoystickWerte Joystick1 = JoysticksEinlesen(14, 12);
+    JoystickWerte Joystick2 = JoysticksEinlesen(34, 35);
+
+
+    static unsigned long letzterTakt = 0;
+    if (millis() - letzterTakt >= 20)
+    {
+        letzterTakt = millis();
+        SpielerAktualisieren(spieler1, joystickLinksRechts(Joystick1), joystickOben(Joystick1));
+        SpielerAktualisieren(spieler2, joystickLinksRechts(Joystick2), joystickOben(Joystick2));
+    }
+
+    zeichneBeamJumpers();
+}

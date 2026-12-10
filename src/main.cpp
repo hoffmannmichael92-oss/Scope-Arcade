@@ -9,12 +9,14 @@
 #include "Asteroids.h"
 #include "Sound.h"
 #include "Startbildschirm.h"
+#include "BeamJumpers/BeamJumpers.h"
+#include "arcadeFont.h"
 // Spielzustaende:
 //  0: Hauptmenue        1: Pong-Moduswahl     2: KI-Schwierigkeit
 //  3: Pong PvP          4: KI leicht          5: KI mittel
 //  6: KI schwer         7: Flappy Bird        8: Endless Runner
 //  9: Zweite Menue-Seite                     10: Asteroids
-// 11: Startbildschirm
+// 11: Startbildschirm  //12: Beam Jumpers
 int spielZustand = 11;
 const int potiPin = 36;
 unsigned long letzteEingabe = 0;
@@ -34,8 +36,7 @@ void setup()
     pinMode(34, INPUT);
     pinMode(35, INPUT);
 
-    // Taster: passend zu deiner bisherigen Abfrage HIGH = gedrückt.
-    // Voraussetzung: externe Pull-down-Widerstände sind vorhanden.
+    //Taster
     pinMode(2, INPUT);
     pinMode(5, INPUT);
 
@@ -211,6 +212,36 @@ void loop()
     else if(spielZustand == 11)
     {
         loopStartbildschirm();
+    }
+    else if(spielZustand == 12)
+    {
+        loopBeamJumpers();
+        if (digitalRead(5) == LOW)
+        {
+            auswahlBereit = true;
+        }
+        if (digitalRead(5) == HIGH && auswahlBereit)
+        {
+            auswahlBereit = false;
+            ResetBeamJumpers();
+            MenueAuswahlTon();
+            spielZustand = 9;
+        }
+    }
+    else if(spielZustand == 12)
+    {
+        loopBeamJumpers();
+        if (digitalRead(5) == LOW)
+        {
+            auswahlBereit = true;
+        }
+        if (digitalRead(5) == HIGH && auswahlBereit)
+        {
+            auswahlBereit = false;
+            ResetBeamJumpers();
+            MenueAuswahlTon();
+            spielZustand = 9;
+        }
     }
 
 

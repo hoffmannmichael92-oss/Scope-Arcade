@@ -110,15 +110,6 @@ JoystickWerte JoysticksEinlesen()
 }
 
 
-{
-    // Fenster liegt 5 Einheiten oberhalb der Schiffsmitte.
-    RechteckTeilDrehen(
-        0,
-        5,
-        10,
-        10);
-}
-
 
 
 void SchiffZeichnen()

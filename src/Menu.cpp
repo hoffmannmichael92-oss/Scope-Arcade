@@ -9,9 +9,8 @@ extern int spielZustand;
 bool auswahlBereit = true;
 
 
-static void menuePunkt(int kastenY, const char* text)
+static void menuePunkt(int kastenY, const char* text, int skala)
 {
-    const int skala = 4;
     const int kastenHoehe = 50;
     const int textHoehe = 4 * skala;   // 5 Zeilen -> 4 Abstaende
 
@@ -57,9 +56,9 @@ void loopMenu()
     }
 
     menueKopf(1);
-    menuePunkt(120, "PING PONG");
-    menuePunkt(62, "FLAPPY");
-    menuePunkt(5, "RUNNER");
+    menuePunkt(120, "PING PONG", 4);
+    menuePunkt(62, "FLAPPY", 4);
+    menuePunkt(5, "RUNNER", 4);
     zeichneAuswahlPfeil(20, pfeilY, 15);
 
     if (pfeilY == 140 && digitalRead(5) == HIGH && auswahlBereit)
@@ -109,8 +108,8 @@ void Menu2()
     }
 
     menueKopf(2);
-    menuePunkt(120, "MARIO");
-    menuePunkt(62, "ASTEROIDS");
+    menuePunkt(120, "BEAM JUMPERS", 3);
+    menuePunkt(62, "ASTEROIDS", 4);
     zeichneAuswahlPfeil(20, pfeilY, 15);
 
     if (pfeilY == 80 && digitalRead(5) == HIGH && auswahlBereit)
@@ -118,6 +117,12 @@ void Menu2()
         auswahlBereit = false;
         MenueAuswahlTon();
         spielZustand = 10;
+    }
+    if( pfeilY == 140 && digitalRead(5) == HIGH && auswahlBereit)
+    {
+        auswahlBereit = false;
+        MenueAuswahlTon();
+        spielZustand = 12;
     }
 }
 
@@ -144,8 +149,8 @@ void MenuPvPoderKI()
     arcadeTextMitte(205, "PONG", 6);
     zeichneLinie(15, 217, 73, 217);
     zeichneLinie(182, 217, 240, 217);
-    menuePunkt(130, "PVP");
-    menuePunkt(60, "KI");
+    menuePunkt(130, "PVP", 4);
+    menuePunkt(60, "KI", 4);
     zeichneAuswahlPfeil(20, pfeilY, 15);
 
     if (pfeilY == 148 && digitalRead(5) == HIGH && auswahlBereit)
@@ -188,9 +193,9 @@ void SchwierigkeitsgradAuswahl()
     }
 
     zeichneRechteck(0, 0, 255, 255);
-    menuePunkt(170, "LEICHT");
-    menuePunkt(95, "MITTEL");
-    menuePunkt(20, "SCHWER");
+    menuePunkt(170, "LEICHT", 4);
+    menuePunkt(95, "MITTEL", 4);
+    menuePunkt(20, "SCHWER", 4);
     zeichneAuswahlPfeil(20, pfeilY, 15);
 
     if (digitalRead(5) == HIGH && auswahlBereit)
