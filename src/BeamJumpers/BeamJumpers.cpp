@@ -11,6 +11,9 @@ static const float SCHWERKRAFT = 0.2f;
 static const float SPRUNGKRAFT = 5.0f;
 static const int SCHWELLEJOYSTICK = 200;
 static const float LAUFTEMPO = 1.5f;
+
+static const int LEVELBREITE = LEVEL_SPALTEN * Kachel;
+static const int LEVELHOEHE = LEVEL_ZEILEN * Kachel;
 static JoystickWerte JoysticksEinlesen(int pinX, int pinY)
 {
     JoystickWerte Werte;
@@ -46,7 +49,27 @@ static void laufen(Spieler &s, int joyLR)
     {
         s.geschwindigkeitX = 0.0f;
     }
-    s.x += s.geschwindigkeitX;     
+    s.x += s.geschwindigkeitX; 
+    if(s.geschwindigkeitX > 0)
+    {
+        if(istSolide(s.x + s.breite, s.y) || istSolide(s.x + s.breite, s.y + s. hoehe / 2) || istSolide(s.x + s.breite, s.y + s.hoehe - 1))
+        {
+            s.geschwindigkeitX = 0;
+            int spalte = (s.x + s.breite) / Kachel;
+            s.x= spalte * Kachel - s.breite;
+        }
+    }
+    else if(s.geschwindigkeitX < 0)
+    {
+        if(istSolide(s.x, s.y) || istSolide(s.x, s.y + s. hoehe / 2) || istSolide(s.x, s.y + s.hoehe - 1))
+        {
+            s.geschwindigkeitX = 0;
+            int spalte = s.x / Kachel;
+            s.x= (spalte + 1) * Kachel;
+        }
+    }
+    if(s.x + s.breite > LEVELBREITE) s.x = LEVELBREITE - s.breite;
+    if(s.x < 0) s.x = 0;
 }
 
 static void springen(Spieler &s, int joyOben)
@@ -58,6 +81,11 @@ static void springen(Spieler &s, int joyOben)
         s.sprungbereit = false;       
     }
     s.y += s.geschwindigkeitY; 
+    if(s.y + s.hoehe > LEVELHOEHE)
+    {
+        s.y = LEVELHOEHE - s.hoehe;
+        s.geschwindigkeitY = 0;
+    } 
     s.geschwindigkeitY -= SCHWERKRAFT;
     if(s.geschwindigkeitY <= 0)
     {
