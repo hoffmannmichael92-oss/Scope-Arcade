@@ -4,14 +4,13 @@
 #include "Spieler.h"
 #include "Level.h"
 
-static Spieler spieler1 = { 50, 30, 10, 10, 0, 0, 3, true, true };
-static Spieler spieler2 = { 100, 30, 10, 10, 0, 0, 3, false, true };
+static Spieler spieler1 = { 50, 30, 12, 18, 0, 0, 3, true, true, true};
+static Spieler spieler2 = { 100, 30, 12, 18, 0, 0, 3, false, true, true};
 static const int JOY_MITTE = 1850;
 static const float SCHWERKRAFT = 0.2f;
 static const float SPRUNGKRAFT = 5.0f;
-static const int BODEN_Y = 30;
 static const int SCHWELLEJOYSTICK = 200;
-
+static const float LAUFTEMPO = 1.5f;
 static JoystickWerte JoysticksEinlesen(int pinX, int pinY)
 {
     JoystickWerte Werte;
@@ -35,12 +34,12 @@ static void laufen(Spieler &s, int joyLR)
 {
     if (joyLR > SCHWELLEJOYSTICK)
     {
-        s.geschwindigkeitX = 1.5f;
+        s.geschwindigkeitX = LAUFTEMPO;
         s.blickRechts = true;
     }
     else if (joyLR < -SCHWELLEJOYSTICK)
     {
-        s.geschwindigkeitX = -1.5f;
+        s.geschwindigkeitX = -LAUFTEMPO;
         s.blickRechts = false;
     }
     else
@@ -62,15 +61,31 @@ static void springen(Spieler &s, int joyOben)
     s.geschwindigkeitY -= SCHWERKRAFT;
     if(s.geschwindigkeitY <= 0)
     {
-        if(istSolide(s.x, s.y) || istSolide(s.x + s.breite -1, s.y))
+        if(istSolide(s.x, s.y - 1) || istSolide(s.x + s.breite -1, s.y - 1))
         {
             s.geschwindigkeitY = 0;
             s.amBoden = true;
+            int zeile  = (s.y - 1)/ Kachel;
+            s.y = (zeile + 1) * Kachel;
+        }
+        else
+        {
+            s.amBoden = false;
         }
     }
     if(joyOben < SCHWELLEJOYSTICK && s.amBoden)
     {
         s.sprungbereit = true;
+    }
+    
+    if(s.geschwindigkeitY > 0)
+    {
+        if(istSolide(s.x, s.y + s.hoehe) || istSolide(s.x + s.breite -1, s.y + s.hoehe))
+        {
+            s.geschwindigkeitY = 0;
+            int zeile = (s.y + s.hoehe) / Kachel;
+            s.y = zeile * Kachel - s.hoehe;
+        }
     }
 }
 

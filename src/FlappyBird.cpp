@@ -36,7 +36,7 @@ struct Wolke
 static Vogel vogel = {50, 120.0f, 24, 18, 0.0f, true, 0, 0};
 static Rohr rohr1 = {160, 16, 50, 70, -3.5f, false};
 static Rohr rohr2 = {290, 16, 80, 70, -3.5f, false};
-static Wolke wolke1 = {200.0f, 200.0f, -3.5f, };
+static Wolke wolke1 = {200.0f, 200.0f, -3.5f};
 static Wolke wolke2 = {320.0f, 200.0f, -3.5f};
 static Wolke wolke3 = {440.0f, 200.0f, -3.5f};
 
