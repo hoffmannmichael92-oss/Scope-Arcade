@@ -25,6 +25,10 @@ void levelZeichnen(int kameraX)
             if(zeichen == '#')
             {
                 int kachelX = spalte * Kachel - kameraX;
+                if(kachelX + Kachel < 0 || kachelX > 255)
+                {
+                    continue;
+                }
                 int kachelY = (LEVEL_ZEILEN - 1 - zeile) * Kachel; // Umdrehen der y-Koordinate
                 zeichneBoden(kachelX, kachelY, Kachel, Kachel, 1, kameraX);
             }

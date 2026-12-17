@@ -11,6 +11,7 @@ static const float SCHWERKRAFT = 0.2f;
 static const float SPRUNGKRAFT = 5.0f;
 static const int SCHWELLEJOYSTICK = 200;
 static const float LAUFTEMPO = 1.5f;
+static int KameraX = 0;
 
 static const int LEVELBREITE = LEVEL_SPALTEN * Kachel;
 static const int LEVELHOEHE = LEVEL_ZEILEN * Kachel;
@@ -126,9 +127,12 @@ static void SpielerAktualisieren(Spieler &s, int joyLR, int joyOben)
 
 static void zeichneBeamJumpers()
 {
-    levelZeichnen(0);
-    spielerZeichnen(spieler1, 0, 1, spieler1.blickRechts);
-    spielerZeichnen(spieler2, 0, 2, spieler2.blickRechts);
+    KameraX = spieler1.x - 128;
+    if(KameraX < 0) KameraX = 0;
+    if(KameraX > LEVELBREITE - 256) KameraX = LEVELBREITE - 256;
+    levelZeichnen(KameraX);
+    spielerZeichnen(spieler1, KameraX, 1, spieler1.blickRechts);
+    spielerZeichnen(spieler2, KameraX, 2, spieler2.blickRechts);
 }
 
 void ResetBeamJumpers()
