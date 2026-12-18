@@ -165,9 +165,14 @@ void loopBeamJumpers()
 
 
     static unsigned long letzterTakt = 0;
-    if (millis() - letzterTakt >= 20)
+    if (millis() - letzterTakt > 100)
     {
+        
         letzterTakt = millis();
+    }
+    while (millis() - letzterTakt >= 20)
+    {
+        letzterTakt += 20;
         SpielerAktualisieren(spieler1, joystickLinksRechts(Joystick1), joystickOben(Joystick1));
         SpielerAktualisieren(spieler2, joystickLinksRechts(Joystick2), joystickOben(Joystick2));
     }
