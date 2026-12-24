@@ -21,7 +21,7 @@ static void starteWebModus()
 {
     WiFi.mode(WIFI_AP);
     WiFi.setTxPower(WIFI_POWER_8_5dBm);
-    WiFi.softAP(ssid, password);
+    bool ok = WiFi.softAP(ssid, password);
     server.on("/", starteseiteSenden);
     server.begin();
     webAktiv = true;

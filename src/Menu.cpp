@@ -110,6 +110,7 @@ void Menu2()
     menueKopf(2);
     menuePunkt(120, "BEAM JUMPERS", 3);
     menuePunkt(62, "ASTEROIDS", 4);
+    menuePunkt(5, "WEB MODUS", 3);
     zeichneAuswahlPfeil(20, pfeilY, 15);
 
     if (pfeilY == 80 && digitalRead(5) == HIGH && auswahlBereit)
@@ -123,6 +124,12 @@ void Menu2()
         auswahlBereit = false;
         MenueAuswahlTon();
         spielZustand = 12;
+    }
+    if (pfeilY == 20 && digitalRead(5) == HIGH && auswahlBereit)
+    {
+        auswahlBereit = false;
+        MenueAuswahlTon();
+        spielZustand = 13;
     }
 }
 

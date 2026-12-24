@@ -18,7 +18,7 @@
 //  6: KI schwer         7: Flappy Bird        8: Endless Runner
 //  9: Zweite Menue-Seite                     10: Asteroids
 // 11: Startbildschirm  12: Beam Jumpers      13: Web Modus
-int spielZustand = 13;
+int spielZustand = 11;
 const int potiPin = 36;
 unsigned long letzteEingabe = 0;
 const unsigned long TIMEOUT_MS = 30000;   // 5 Sekunden
@@ -27,7 +27,6 @@ const unsigned long TIMEOUT_MS = 30000;   // 5 Sekunden
 // -----------------------------------------------------------------------------
 void setup()
 {
-    Serial.begin(115200);
     initDisplay();
     // Joystick 1
     pinMode(14, INPUT);
@@ -213,6 +212,16 @@ void loop()
     else if(spielZustand == 11)
     {
         loopStartbildschirm();
+        if (digitalRead(5) == LOW)
+        {
+            auswahlBereit = true;
+        }
+        if (digitalRead(5) == HIGH && auswahlBereit)
+        {
+            auswahlBereit = false;
+            MenueAuswahlTon();
+            spielZustand = 0;
+        }
     }
     else if(spielZustand == 12)
     {

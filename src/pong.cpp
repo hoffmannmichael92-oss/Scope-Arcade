@@ -27,7 +27,7 @@ float ballWinkel = 0.0;
 float ballSpeed = BALL_START;
 
 Punkt schlaegerLinks = {0, 50};
-Punkt schlaegerRechts = {240, 50};
+Punkt schlaegerRechts = {250, 50};
 int aktuellePunkteSpieler1 = 0;
 int aktuellePunkteSpieler2 = 0;
 bool Gewonnen = false;
@@ -463,7 +463,6 @@ void loopPong()
 {
     pongSpielen(false, 0);
 }
-
 void loopPongKI(int KISchwierigkeit)
 {
     pongSpielen(true, KISchwierigkeit);
