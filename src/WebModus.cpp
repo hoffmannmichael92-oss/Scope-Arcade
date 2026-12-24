@@ -2,7 +2,7 @@
 #include <WebServer.h>
 #include "WebModus.h"
 #include "ArcadeFont.h"
-
+#include "Webseite.h"
 
 
 static const char* ssid = "Scope-Arcade";
@@ -14,7 +14,7 @@ static bool webAktiv = false;
 
 static void starteseiteSenden()
 {
-    server.send(200, "text/html", "<h1>Scope Arcade</h1><p>Hallo vom Oszilloskop!</p>");
+   server.send(200, "text/html", WEBSEITE);
 }
 
 static void starteWebModus()
