@@ -11,12 +11,10 @@
             position: fixed;
             inset: 0;
             pointer-events: none;
-            background: repeating-linear-gradient(
-            to bottom,
-            transparent 0px,
-            transparent 2px,
-            rgba(31, 30, 30, 0.932) 3px
-);
+            background: repeating-linear-gradient(to bottom,
+                    transparent 0px,
+                    transparent 2px,
+                    rgba(31, 30, 30, 0.932) 3px);
         }
 
         body {
@@ -25,38 +23,116 @@
             color: #33ff66;
         }
 
+        .kacheln {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .kachel {
+            background: black;
+            color: inherit;
+            font: inherit;
+            border: 2px solid #33ff66;
+            border-radius: 20px;
+            padding: 20px;
+            font-size: 18px;
+            box-shadow: 0 0 7px #33ff66;
+            text-shadow: 0 0 6px #33ff66;
+        }
+
+        .kachel:active {
+            color: black;
+            background: #33ff66;
+            text-shadow: none;
+        }
+
         h1 {
             font-size: 40px;
             text-align: center;
-            border: 1px solid #33ff66;
+            border: 4px solid #33ff66;
+            padding: 30px;
+            box-shadow: 0 0 50px #33ff66;
+            text-shadow: 0 0 6px #33ff66, 0 0 20px #33ff66, 0 0 40px #33ff66;
+        }
+
+        h2 {
+            font-size: 34px;
+            text-align: center;
             padding: 10px;
-            text-shadow: 0 0 5px #33ff66, 0 0 20px #33ff66, 0 0 40px #33ff66;
-            box-shadow: 0 0 10px #33ff66;
-        }
-
-        li {
-            border: 1px solid #33ff66;
-            margin-bottom: 10px;
-            padding: 15px;
-            text-shadow: 0 0 10px #33ff66;
-            box-shadow: 0 0 10px #33ff66;
-        }
-
-        ul {
-            list-style: none;
-            padding: 0;
+            text-shadow: 0 0 6px #33ff66, 0 0 15px #33ff66;
         }
     </style>
 </head>
 
 <body>
-    <h1>Scope Arcade</h1>
+    <h1>SCOPE ARCADE</h1>
+    <section id="start">
+        <div class="kacheln">
+            <button class="kachel" onclick="zeigeSeite('pong')">PING PONG</button>
+            <button class="kachel" onclick="zeigeSeite('flappy')">FLAPPY BIRD</button>
+            <button class="kachel" onclick="zeigeSeite('runner')">ENDLESS RUNNER</button>
+            <button class="kachel" onclick="zeigeSeite('asteroids')">ASTEROIDS</button>
+            <button class="kachel" onclick="zeigeSeite('beamjumpers')">BEAM JUMPERS</button>
+        </div>
+    </section>
+    <section id="pong" hidden>
+        <h2>PING PONG</h2>
+        <div class="kacheln">
+            <button class="kachel">HIGH SCORES</button>
+            <button class="kachel">SO GEHT'S</button>
+            <button class="kachel" onclick="zeigeSeite('start')">ZURÜCK</button>
+        </div>
+    </section>
+    <section id="flappy" hidden>
+        <h2>FLAPPY BIRD</h2>
+        <div class="kacheln">
+            <button class="kachel">HIGH SCORES</button>
+            <button class="kachel">SO GEHT'S</button>
+            <button class="kachel" onclick="zeigeSeite('start')">ZURÜCK</button>
+        </div>
 
-    <ul>
-        <li>Pong</li>
-        <li>Asteroids</li>
-        <li>Beam Jumpers</li>
-    </ul>
+    </section>
+    <section id="runner" hidden>
+        <h2>ENDLESS RUNNER</h2>
+        <div class="kacheln">
+            <button class="kachel">HIGH SCORES</button>
+            <button class="kachel">SO GEHT'S</button>
+            <button class="kachel" onclick="zeigeSeite('start')">ZURÜCK</button>
+        </div>
+    </section>
+    <section id="asteroids" hidden>
+        <h2>ASTEROIDS</h2>
+        <div class="kacheln">
+            <button class="kachel">HIGH SCORES</button>
+            <button class="kachel">SO GEHT'S</button>
+            <button class="kachel" onclick="zeigeSeite('start')">ZURÜCK</button>
+        </div>
+    </section>
+    <section id="beamjumpers" hidden>
+        <h2>BEAM JUMPERS</h2>
+        <div class="kacheln">
+            <button class="kachel">HIGH SCORES</button>
+            <button class="kachel">SO GEHT'S</button>
+            <button class="kachel" onclick="zeigeSeite('start')">ZURÜCK</button>
+        </div>
+    </section>
+
+    <script>
+        function zeigeSeite(name) {
+            const seiten = document.querySelectorAll("section");
+
+            for (const seite of seiten) {
+                seite.hidden = true;
+            }
+
+            document.getElementById(name).hidden = false;
+        }
+        function umschalten(name) {
+            const bereich = document.getElementById(name);
+            bereich.hidden = !bereich.hidden;
+        }
+    </script>
 </body>
 
 </html>
