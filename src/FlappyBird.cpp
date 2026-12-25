@@ -3,6 +3,7 @@
 #include "VectorFont.h"
 #include "Display.h"
 #include "ArcadeFont.h"
+#include "Highscores.h"
 
 struct Vogel
 {
@@ -45,29 +46,27 @@ static const int rohrAbstand = 120;
 static const int rohrRandBreite = 4;
 static const int rohrRandHoehe = 8;
 
+static const float FLUEGELSCHLAG = 4.5f;
+static const float SCHWERKRAFT = 0.4f;
+static const float MAX_FALLTEMPO = -6.0f;
+static const int NACHSICHT = 2;
 
-static const float FLUEGELSCHLAG    = 4.5f;
-static const float SCHWERKRAFT      = 0.4f;
-static const float MAX_FALLTEMPO    = -6.0f;
-static const int   NACHSICHT        = 2;
+static const float START_TEMPO = 2.0f;
+static const float TEMPO_PRO_PUNKT = 0.05f;
+static const float MAX_TEMPO = 3.5f;
 
+static const int START_LUECKE = 80;
+static const int LUECKE_PRO_PUNKT = 1;
+static const int MIN_LUECKE = 48;
 
-static const float START_TEMPO      = 2.0f;
-static const float TEMPO_PRO_PUNKT  = 0.05f;
-static const float MAX_TEMPO        = 3.5f;
-
-static const int   START_LUECKE     = 80;
-static const int   LUECKE_PRO_PUNKT = 1;
-static const int   MIN_LUECKE       = 48;
-
-static const int   START_VERSATZ     = 30;
-static const int   VERSATZ_PRO_PUNKT = 2;
-static const int   MAX_VERSATZ       = 90;
-
+static const int START_VERSATZ = 30;
+static const int VERSATZ_PRO_PUNKT = 2;
+static const int MAX_VERSATZ = 90;
 
 static bool flappyInitialisiert = false;
 static bool spielGestartet = false;
 static bool verloren = false;
+static int flappyHighscore = 0;
 static unsigned long letzteBewegung = 0;
 static unsigned long letzteErhoehung = 0;
 
@@ -90,7 +89,7 @@ static float aktuellesTempo()
     {
         tempo = MAX_TEMPO;
     }
-    return -tempo;  
+    return -tempo;
 }
 
 static int aktuelleLuecke()
@@ -124,7 +123,7 @@ static void RohrSpawnen(Rohr &rohr, float startX, int vorherigeMitte)
     int versatz = aktuellerVersatz();
     int mitte = vorherigeMitte + random(-versatz, versatz + 1);
 
-    // Begrenzung der Lücke, damit sie nicht zu weit oben oder unten ist 
+    // Begrenzung der Lücke, damit sie nicht zu weit oben oder unten ist
     int halbe = rohr.lueckeHoehe / 2;
     if (mitte - halbe < 30)
     {
@@ -148,8 +147,8 @@ void ResetFlappy()
     spielGestartet = false;
     verloren = false;
     vogel.aktuellePunkteSpieler1 = 0;
-
-    RohrSpawnen(rohr1, 160, 120);                 
+    flappyHighscore = ladeHighscore("flappy");
+    RohrSpawnen(rohr1, 160, 120);
     RohrSpawnen(rohr2, 290, lueckeMitte(rohr1));
     WolkeSpawnen(wolke1, 200.0f);
     WolkeSpawnen(wolke2, 320.0f);
@@ -184,43 +183,36 @@ static void FlappyZeichnen()
         rohr1.x,
         rohr1.breite,
         rohr1.lueckeY,
-        rohr1.lueckeHoehe
-    );
+        rohr1.lueckeHoehe);
 
     zeichneRoehren(
         rohr2.x,
         rohr2.breite,
         rohr2.lueckeY,
-        rohr2.lueckeHoehe
-    );
+        rohr2.lueckeHoehe);
     zeichneWolke(
         wolke1.x,
-        wolke1.y
-    );
+        wolke1.y);
     zeichneWolke(
         wolke2.x,
-        wolke2.y
-    );
+        wolke2.y);
     zeichneWolke(
         wolke3.x,
-        wolke3.y
-    );
+        wolke3.y);
 
     zeichneVogel(
         vogel.x,
         vogel.y,
-        vogel.fluegelOben
-    );
+        vogel.fluegelOben);
 
-    // Dieselbe Punkteanzeige wie beim Endless Runner (0 bis 99).
     arcadeZahl(128, 220, vogel.aktuellePunkteSpieler1, 5);
 
     if (verloren)
     {
         arcadeText(20, 100, "GAME OVER", 6);
+        arcadeZahl(15, 150, flappyHighscore, 4);
+        arcadeZahl(50, 150, vogel.aktuellePunkteSpieler1, 4);
     }
-
-    
 }
 
 static void AnimationenAktualisieren()
@@ -229,7 +221,7 @@ static void AnimationenAktualisieren()
     {
         return;
     }
-    if(tasterStabilGedrueckt)
+    if (tasterStabilGedrueckt)
     {
         vogel.fluegelOben = true;
     }
@@ -238,7 +230,6 @@ static void AnimationenAktualisieren()
         vogel.fluegelOben = false;
     }
 }
-
 
 static bool FlappyTasterKlick()
 {
@@ -265,18 +256,16 @@ static bool FlappyTasterKlick()
     return false;
 }
 
-
 static bool VogelTrifftRechteck(
     float x,
     float y,
     float breite,
     float hoehe)
 {
-    return
-    vogel.x + NACHSICHT < x + breite &&
-    vogel.x + vogel.breite - NACHSICHT > x &&
-    vogel.y + NACHSICHT < y + hoehe &&
-    vogel.y + vogel.hoehe - NACHSICHT > y;
+    return vogel.x + NACHSICHT < x + breite &&
+           vogel.x + vogel.breite - NACHSICHT > x &&
+           vogel.y + NACHSICHT < y + hoehe &&
+           vogel.y + vogel.hoehe - NACHSICHT > y;
 }
 
 static bool VogelTrifftRohr(const Rohr &rohr)
@@ -287,29 +276,25 @@ static bool VogelTrifftRohr(const Rohr &rohr)
         rohr.x,
         0,
         rohr.breite,
-        rohr.lueckeY - rohrRandHoehe
-    );
+        rohr.lueckeY - rohrRandHoehe);
 
     bool untenRand = VogelTrifftRechteck(
         rohr.x - rohrRandBreite,
         rohr.lueckeY - rohrRandHoehe,
         rohr.breite + 2 * rohrRandBreite,
-        rohrRandHoehe
-    );
+        rohrRandHoehe);
 
     bool obenRand = VogelTrifftRechteck(
         rohr.x - rohrRandBreite,
         lueckeOben,
         rohr.breite + 2 * rohrRandBreite,
-        rohrRandHoehe
-    );
+        rohrRandHoehe);
 
     bool obenKoerper = VogelTrifftRechteck(
         rohr.x,
         lueckeOben + rohrRandHoehe,
         rohr.breite,
-        255 - lueckeOben - rohrRandHoehe
-    );
+        255 - lueckeOben - rohrRandHoehe);
 
     return untenKoerper || untenRand || obenRand || obenKoerper;
 }
@@ -330,6 +315,11 @@ static void KollisionPruefen()
         VogelTrifftRohr(rohr2))
     {
         verloren = true;
+        if (vogel.aktuellePunkteSpieler1 > flappyHighscore)
+        {
+            flappyHighscore = vogel.aktuellePunkteSpieler1;
+            speichereHighscore("flappy", flappyHighscore);
+        }
         spielGestartet = false;
         vogel.geschwindigkeit = 0.0f;
 
@@ -379,7 +369,7 @@ static void BewegungAktualisieren(bool tasterKlick)
             vogel.letzteAnimation = letzteBewegung;
         }
 
-        vogel.geschwindigkeit = FLUEGELSCHLAG;      
+        vogel.geschwindigkeit = FLUEGELSCHLAG;
     }
 
     if (!spielGestartet)
@@ -396,7 +386,7 @@ static void BewegungAktualisieren(bool tasterKlick)
     float tempo = aktuellesTempo();
     rohr1.geschwindigkeit = tempo;
     rohr2.geschwindigkeit = tempo;
-    wolke1.geschwindigkeit = tempo - 0.5f;     
+    wolke1.geschwindigkeit = tempo - 0.5f;
     wolke2.geschwindigkeit = tempo - 0.5f;
     wolke3.geschwindigkeit = tempo - 0.5f;
 
@@ -416,15 +406,15 @@ static void BewegungAktualisieren(bool tasterKlick)
     {
         RohrSpawnen(rohr2, rohr1.x + rohrAbstand, lueckeMitte(rohr1));
     }
-    if(wolke1.x + 40 < 0)
+    if (wolke1.x + 40 < 0)
     {
         WolkeSpawnen(wolke1, wolke3.x + rohrAbstand);
     }
-    if(wolke2.x + 40 < 0)
+    if (wolke2.x + 40 < 0)
     {
-        WolkeSpawnen(wolke2, wolke1.x + rohrAbstand);   
+        WolkeSpawnen(wolke2, wolke1.x + rohrAbstand);
     }
-    if(wolke3.x + 40 < 0)
+    if (wolke3.x + 40 < 0)
     {
         WolkeSpawnen(wolke3, wolke2.x + rohrAbstand);
     }
@@ -453,5 +443,4 @@ void loopFlappy()
 
     AnimationenAktualisieren();
     FlappyZeichnen();
-    
 }

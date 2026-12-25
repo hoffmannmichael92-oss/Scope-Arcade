@@ -64,6 +64,20 @@ const char WEBSEITE[] PROGMEM = R"rawliteral(<!DOCTYPE html>
             padding: 10px;
             text-shadow: 0 0 6px #33ff66, 0 0 15px #33ff66;
         }
+        table{
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            padding: 10px;
+            font-size: 20px;
+            border: 4px solid #33ff66;
+        }
+        td {
+            padding: 10px;
+            border: 1px solid #33ff66;
+            text-align: center;
+        }
     </style>
 </head>
 
@@ -89,11 +103,43 @@ const char WEBSEITE[] PROGMEM = R"rawliteral(<!DOCTYPE html>
     <section id="flappy" hidden>
         <h2>FLAPPY BIRD</h2>
         <div class="kacheln">
-            <button class="kachel">HIGH SCORES</button>
+            <button class="kachel" onclick="zeigeSeite('flappy-scores')">HIGH SCORES</button>
             <button class="kachel">SO GEHT'S</button>
             <button class="kachel" onclick="zeigeSeite('start')">ZURÜCK</button>
         </div>
-
+    </section>
+    <section id="flappy-scores" hidden>
+        <h2>FLAPPY BIRD</h2>
+        <div class="kacheln">
+            <table>
+                <tr>
+                    <th>RANG</th>
+                    <th>NAME</th>
+                    <th>PUNKTE</th>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>MICHE</td>
+                    <td>1250</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>MICHE</td>
+                    <td>1250</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>MICHE</td>
+                    <td>1250</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>MICHE</td>
+                    <td>1250</td>
+                </tr>
+            </table>
+            <button class="kachel" onclick="zeigeSeite('flappy')">ZURÜCK</button>
+        </div>
     </section>
     <section id="runner" hidden>
         <h2>ENDLESS RUNNER</h2>
