@@ -2,7 +2,7 @@
 #include "VectorFont.h"
 #include "Display.h"
 #include "ArcadeFont.h"
-
+#include "Highscores.h"
 struct Spieler
 {
     float x;
@@ -51,7 +51,9 @@ Spieler spieler1 = {40, 30, 25, 36, 0.0, false, 0, false, 0};
 static bool SpielGestartet = false;
 static bool verloren = false;
 static unsigned long letzteBewegung = 0;
-static bool JoystickBereit = true; 
+static bool JoystickBereit = true;
+
+static int runnerHighScore = 0;
 
 void HindernisSpawnen()
 {
@@ -64,7 +66,7 @@ void HindernisSpawnen()
 
     if (hindernis.istFledermaus)
     {
-        hindernis.y = 50;
+        hindernis.y = 58;
         hindernis.breite = 24;
         hindernis.hoehe = 14;
     }
@@ -86,6 +88,7 @@ void ResetEndlessRunner()
     hindernis.geschwindigkeit = START_TEMPO;
     HindernisSpawnen();
 
+    runnerHighScore = ladeHighscore("runner");
     spieler1.y = 30;
     spieler1.geschwindigkeit = 0;
     spieler1.aktuellePunkteSpieler1 = 0;
@@ -119,6 +122,8 @@ void RunnerZeichnen()
     if (verloren)
     {
         arcadeText(20, 100, "GAME OVER", 6);
+        arcadeZahl(20, 150, runnerHighScore, 6);
+        arcadeZahl(50, 150, spieler1.aktuellePunkteSpieler1, 6);
     }
 }
 
@@ -142,13 +147,18 @@ void KollisionPruefen()
         spieler1.y + spieler1.hoehe - nachsicht > hindernis.y + nachsicht)
     {
         verloren = true;
-        SpielGestartet = false; 
+        if (spieler1.aktuellePunkteSpieler1 > runnerHighScore)
+        {
+            runnerHighScore = spieler1.aktuellePunkteSpieler1;
+            speichereHighscore("runner", runnerHighScore);
+        }
+        SpielGestartet = false;
         JoystickBereit = false;
         return;
     }
     else if (hindernis.x + hindernis.breite < spieler1.x && !hindernis.punktGezaehlt)
     {
-        spieler1.aktuellePunkteSpieler1++; 
+        spieler1.aktuellePunkteSpieler1++;
         hindernis.punktGezaehlt = true;
     }
 }
@@ -216,7 +226,7 @@ void BewegungAktualisieren(int Pfeileingabe)
 void loopEndlessRunner()
 {
     int Joystickmitte = 1850;
-    int Pfeileingabe = analogRead(34) - Joystickmitte;
+    int Pfeileingabe = analogRead(12) - Joystickmitte;
 
     if (abs(Pfeileingabe) < 200)
     {

@@ -62,15 +62,18 @@
             padding: 10px;
             text-shadow: 0 0 6px #33ff66, 0 0 15px #33ff66;
         }
-        table{
+
+        table {
             width: 100%;
             border-collapse: collapse;
         }
+
         th {
             padding: 10px;
             font-size: 20px;
             border: 4px solid #33ff66;
         }
+
         td {
             padding: 10px;
             border: 1px solid #33ff66;
@@ -118,22 +121,22 @@
                 <tr>
                     <td>1</td>
                     <td>MICHE</td>
-                    <td>1250</td>
+                    <td id="flappy-punkte">-</td>
                 </tr>
                 <tr>
-                    <td>1</td>
-                    <td>MICHE</td>
-                    <td>1250</td>
+                    <td>2</td>
+                    <td>---</td>
+                    <td>---</td>
                 </tr>
                 <tr>
-                    <td>1</td>
-                    <td>MICHE</td>
-                    <td>1250</td>
+                    <td>3</td>
+                    <td>---</td>
+                    <td>---</td>
                 </tr>
                 <tr>
-                    <td>1</td>
-                    <td>MICHE</td>
-                    <td>1250</td>
+                    <td>4</td>
+                    <td>---</td>
+                    <td>---</td>
                 </tr>
             </table>
             <button class="kachel" onclick="zeigeSeite('flappy')">ZURÜCK</button>
@@ -142,17 +145,83 @@
     <section id="runner" hidden>
         <h2>ENDLESS RUNNER</h2>
         <div class="kacheln">
-            <button class="kachel">HIGH SCORES</button>
+            <button class="kachel" onclick="zeigeSeite('runner-scores')">HIGH SCORES</button>
             <button class="kachel">SO GEHT'S</button>
             <button class="kachel" onclick="zeigeSeite('start')">ZURÜCK</button>
+        </div>
+    </section>
+    <section id="runner-scores" hidden>
+        <h2>ENDLESS RUNNER</h2>
+        <div class="kacheln">
+            <table>
+                <tr>
+                    <th>RANG</th>
+                    <th>NAME</th>
+                    <th>PUNKTE</th>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>MICHE</td>
+                    <td id="runner-punkte">-</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>---</td>
+                    <td>1250</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>---</td>
+                    <td>1250</td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>---</td>
+                    <td>1250</td>
+                </tr>
+            </table>
+            <button class="kachel" onclick="zeigeSeite('runner')">ZURÜCK</button>
         </div>
     </section>
     <section id="asteroids" hidden>
         <h2>ASTEROIDS</h2>
         <div class="kacheln">
-            <button class="kachel">HIGH SCORES</button>
+            <button class="kachel" onclick="zeigeSeite('asteroids-scores')">HIGH SCORES</button>
             <button class="kachel">SO GEHT'S</button>
             <button class="kachel" onclick="zeigeSeite('start')">ZURÜCK</button>
+        </div>
+    </section>
+    <section id="asteroids-scores" hidden>
+        <h2>ASTEROIDS</h2>
+        <div class="kacheln">
+            <table>
+                <tr>
+                    <th>RANG</th>
+                    <th>NAME</th>
+                    <th>PUNKTE</th>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>MICHE</td>
+                    <td id="asteroids-punkte">-</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>---</td>
+                    <td>1250</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>---</td>
+                    <td>1250</td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>---</td>
+                    <td>1250</td>
+                </tr>
+            </table>
+            <button class="kachel" onclick="zeigeSeite('asteroids')">ZURÜCK</button>
         </div>
     </section>
     <section id="beamjumpers" hidden>
@@ -178,6 +247,17 @@
             const bereich = document.getElementById(name);
             bereich.hidden = !bereich.hidden;
         }
+        function ladeScores() {
+            fetch("/scores")
+                .then(antwort => antwort.json())
+                .then(daten => {
+                    document.getElementById("flappy-punkte").textContent = daten.flappy;
+                    document.getElementById("runner-punkte").textContent = daten.runner;
+                    document.getElementById("asteroids-punkte").textContent = daten.asteroids;
+                });
+        }
+
+        ladeScores();
     </script>
 </body>
 

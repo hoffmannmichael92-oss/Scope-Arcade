@@ -5,6 +5,8 @@
 #include <math.h>
 #include "Sound.h"
 #include "ArcadeFont.h"
+#include "Highscores.h"
+
 struct Raumschiff
 {
     float x;
@@ -67,6 +69,9 @@ int aktuelleWelle = 0;
 int nochZuSpawnen = 0;
 unsigned long letzterSpawn = 0;
 unsigned long wellenStart = 0;
+
+static int asteroidsHighScore = 0;
+
 Asteroid Asteroid1[MAX_ASTEROIDEN] = {};
 Raumschiff Raumschiff1{
     128, 128,    // Mittelpunkt
@@ -79,6 +84,7 @@ Schuesse Schuss[MAX_SCHUESSE]{};
 void AsteroidsSpawnen(Asteroid &Asteroid1);
 void ResetAsteroids()
 {
+    asteroidsHighScore = ladeHighscore("asteroids");
     Raumschiff1.x = 128;
     Raumschiff1.y = 128;
     Raumschiff1.GeschwindigkeitX = 0.0f;
@@ -87,6 +93,7 @@ void ResetAsteroids()
     Raumschiff1.leben = MAX_LEBEN;
     Raumschiff1.Punkte = 0;
     verloren = false;
+
     aktuelleWelle = 0;
     nochZuSpawnen = 0;
     for (int i = 0; i < MAX_ASTEROIDEN; i++)
@@ -108,9 +115,6 @@ JoystickWerte JoysticksEinlesen()
 
     return Werte;
 }
-
-
-
 
 void SchiffZeichnen()
 {
@@ -171,11 +175,11 @@ void RaumschiffDrehen()
         int lr = joystickLinksRechts();
         if (lr > DREH_TOTZONE)
         {
-            Raumschiff1.Winkel += DREH_SCHRITT; // nach links 
+            Raumschiff1.Winkel += DREH_SCHRITT; // nach links
         }
         else if (lr < -DREH_TOTZONE)
         {
-            Raumschiff1.Winkel -= DREH_SCHRITT; // nach rechts 
+            Raumschiff1.Winkel -= DREH_SCHRITT; // nach rechts
         }
     }
 
@@ -360,7 +364,7 @@ void AsteroidsSpawnen(Asteroid &Asteroid1)
     float faktor = 1.0f + 0.15f * (aktuelleWelle - 1); // Welle 1: 1.0, Welle 2: 1.15, Welle 3: 1.3 und so weiter
     if (faktor > 2.5f)
     {
-        faktor = 2.5f; 
+        faktor = 2.5f;
     }
     float Geschwindigkeit = random(40, 81) / 100.0f * faktor;
     Asteroid1.geschwindigkeitX = (richtungX / laenge) * Geschwindigkeit;
@@ -380,6 +384,11 @@ void RaumschiffKollisionErkannt()
                 if (Raumschiff1.leben <= 0)
                 {
                     verloren = true;
+                    if (Raumschiff1.Punkte > asteroidsHighScore)
+                    {
+                        asteroidsHighScore = Raumschiff1.Punkte;
+                        speichereHighscore("asteroids", asteroidsHighScore);
+                    }
                     GameOverSound();
                 }
                 break;
@@ -669,6 +678,8 @@ void loopAsteroids()
 {
     if (verloren)
     {
+        arcadeZahl(20, 50, Raumschiff1.Punkte, 6);
+        arcadeZahl(100, 50, asteroidsHighScore, 6);
         GameOver();
         return;
     }
