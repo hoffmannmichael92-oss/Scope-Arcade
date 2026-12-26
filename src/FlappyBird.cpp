@@ -4,6 +4,7 @@
 #include "Display.h"
 #include "ArcadeFont.h"
 #include "Highscores.h"
+#include "Namenseingabe.h"
 
 struct Vogel
 {
@@ -74,6 +75,7 @@ static bool letzterTasterMesswert = false;
 static bool tasterStabilGedrueckt = false;
 static unsigned long letzteTasterAenderung = 0;
 
+static bool nameEingeben = true;
 static void WolkeSpawnen(Wolke &wolke, float startX)
 {
     int minimaleY = 180;
@@ -318,7 +320,8 @@ static void KollisionPruefen()
         if (vogel.aktuellePunkteSpieler1 > flappyHighscore)
         {
             flappyHighscore = vogel.aktuellePunkteSpieler1;
-            speichereHighscore("flappy", flappyHighscore);
+            nameEingeben = true;
+            namenseingabeStarten();
         }
         spielGestartet = false;
         vogel.geschwindigkeit = 0.0f;
@@ -428,6 +431,16 @@ static void BewegungAktualisieren(bool tasterKlick)
 
 void loopFlappy()
 {
+    if (nameEingeben)
+    {
+        bool fertig = loopNamenseingabe();
+        if (fertig)
+        {
+            speichereHighscore("flappy", flappyHighscore);
+            nameEingeben = false;
+        }
+        return;
+    }
     if (!flappyInitialisiert)
     {
         ResetFlappy();

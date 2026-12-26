@@ -1,46 +1,45 @@
 #include "ArcadeFont.h"
 #include "Display.h"
 
-
 static const uint8_t ZIFFERN[10][5] = {
-    {7, 5, 5, 5, 7},   //0
-    {2, 6, 2, 2, 7},   //1
-    {7, 1, 7, 4, 7},   //2
-    {7, 1, 7, 1, 7},   //3
-    {5, 5, 7, 1, 1},   //4
-    {7, 4, 7, 1, 7},   //5
-    {7, 4, 7, 5, 7},   //6
-    {7, 1, 1, 1, 1},   //7
-    {7, 5, 7, 5, 7},   //8
-    {7, 5, 7, 1, 7},   //9
+    {7, 5, 5, 5, 7}, // 0
+    {2, 6, 2, 2, 7}, // 1
+    {7, 1, 7, 4, 7}, // 2
+    {7, 1, 7, 1, 7}, // 3
+    {5, 5, 7, 1, 1}, // 4
+    {7, 4, 7, 1, 7}, // 5
+    {7, 4, 7, 5, 7}, // 6
+    {7, 1, 1, 1, 1}, // 7
+    {7, 5, 7, 5, 7}, // 8
+    {7, 5, 7, 1, 7}, // 9
 };
 static const uint8_t BUCHSTABEN[26][5] = {
-    {2, 5, 7, 5, 5},   //  0 = A
-    {6, 5, 6, 5, 6},   //  1 = B
-    {3, 4, 4, 4, 3},   //  2 = C
-    {6, 5, 5, 5, 6},   //  3 = D
-    {7, 4, 6, 4, 7},   //  4 = E
-    {7, 4, 6, 4, 4},   //  5 = F
-    {3, 4, 5, 5, 3},   //  6 = G
-    {5, 5, 7, 5, 5},   //  7 = H
-    {7, 2, 2, 2, 7},   //  8 = I
-    {1, 1, 1, 5, 2},   //  9 = J
-    {5, 5, 6, 5, 5},   // 10 = K
-    {4, 4, 4, 4, 7},   // 11 = L
-    {5, 7, 7, 5, 5},   // 12 = M
-    {6, 5, 5, 5, 5},   // 13 = N
-    {2, 5, 5, 5, 2},   // 14 = O
-    {6, 5, 6, 4, 4},   // 15 = P
-    {2, 5, 5, 7, 3},   // 16 = Q
-    {6, 5, 6, 5, 5},   // 17 = R
-    {3, 4, 2, 1, 6},   // 18 = S
-    {7, 2, 2, 2, 2},   // 19 = T
-    {5, 5, 5, 5, 7},   // 20 = U
-    {5, 5, 5, 5, 2},   // 21 = V
-    {5, 5, 7, 7, 5},   // 22 = W
-    {5, 5, 2, 5, 5},   // 23 = X
-    {5, 5, 2, 2, 2},   // 24 = Y
-    {7, 1, 2, 4, 7},   // 25 = Z
+    {2, 5, 7, 5, 5}, //  0 = A
+    {6, 5, 6, 5, 6}, //  1 = B
+    {3, 4, 4, 4, 3}, //  2 = C
+    {6, 5, 5, 5, 6}, //  3 = D
+    {7, 4, 6, 4, 7}, //  4 = E
+    {7, 4, 6, 4, 4}, //  5 = F
+    {3, 4, 5, 5, 3}, //  6 = G
+    {5, 5, 7, 5, 5}, //  7 = H
+    {7, 2, 2, 2, 7}, //  8 = I
+    {1, 1, 1, 5, 2}, //  9 = J
+    {5, 5, 6, 5, 5}, // 10 = K
+    {4, 4, 4, 4, 7}, // 11 = L
+    {5, 7, 7, 5, 5}, // 12 = M
+    {6, 5, 5, 5, 5}, // 13 = N
+    {2, 5, 5, 5, 2}, // 14 = O
+    {6, 5, 6, 4, 4}, // 15 = P
+    {2, 5, 5, 7, 3}, // 16 = Q
+    {6, 5, 6, 5, 5}, // 17 = R
+    {3, 4, 2, 1, 6}, // 18 = S
+    {7, 2, 2, 2, 2}, // 19 = T
+    {5, 5, 5, 5, 7}, // 20 = U
+    {5, 5, 5, 5, 2}, // 21 = V
+    {5, 5, 7, 7, 5}, // 22 = W
+    {5, 5, 2, 5, 5}, // 23 = X
+    {5, 5, 2, 2, 2}, // 24 = Y
+    {7, 1, 2, 4, 7}, // 25 = Z
 };
 
 void zeichenZeichnenVerbunden(int x, int y, const uint8_t muster[5], int skala)
@@ -55,26 +54,26 @@ void zeichenZeichnenVerbunden(int x, int y, const uint8_t muster[5], int skala)
                 int pixelX = x + spalte * skala;
                 int pixelY = y + (4 - zeile) * skala;
 
-    bool rechtsAn = false;
-    if (spalte < 2)                                   
-    {
-        rechtsAn = muster[zeile] & (1 << (2 - (spalte + 1)));   
-    }
+                bool rechtsAn = false;
+                if (spalte < 2)
+                {
+                    rechtsAn = muster[zeile] & (1 << (2 - (spalte + 1)));
+                }
 
-    bool untenAn = false;
-    if (zeile < 4)                                    
-    {
-        untenAn = muster[zeile + 1] & (1 << (2 - spalte));     
-    }
+                bool untenAn = false;
+                if (zeile < 4)
+                {
+                    untenAn = muster[zeile + 1] & (1 << (2 - spalte));
+                }
 
-    if (rechtsAn)
-    {
-        zeichneLinie(pixelX, pixelY, pixelX + skala, pixelY); 
-    }
-    if (untenAn)
-    {
-        zeichneLinie(pixelX, pixelY, pixelX, pixelY - skala);
-    }
+                if (rechtsAn)
+                {
+                    zeichneLinie(pixelX, pixelY, pixelX + skala, pixelY);
+                }
+                if (untenAn)
+                {
+                    zeichneLinie(pixelX, pixelY, pixelX, pixelY - skala);
+                }
             }
         }
     }
@@ -113,11 +112,11 @@ void arcadeBuchstaben(int x, int y, char buchstabe, int skala)
 {
     if (buchstabe < 'A' || buchstabe > 'Z')
     {
-        return; 
+        return;
     }
     zeichenZeichnen(x, y, BUCHSTABEN[buchstabe - 'A'], skala);
 }
-void arcadeText(int x, int y, const char* text, int skala)
+void arcadeText(int x, int y, const char *text, int skala)
 {
     for (int i = 0; text[i] != '\0'; i++)
     {
@@ -138,9 +137,8 @@ void arcadeText(int x, int y, const char* text, int skala)
 
 void arcadeZahl(int x, int y, int zahl, int skala)
 {
-    int abstand = 4 * skala;   
+    int abstand = 4 * skala;
 
-  
     if (zahl == 0)
     {
         arcadeZiffer(x, y, 0, skala);
@@ -148,10 +146,10 @@ void arcadeZahl(int x, int y, int zahl, int skala)
     }
 
     int anzahl = 0;
-    int rest = zahl;          
+    int rest = zahl;
     while (rest > 0)
     {
-        rest = rest / 10;           
+        rest = rest / 10;
         anzahl++;
     }
 
@@ -159,14 +157,14 @@ void arcadeZahl(int x, int y, int zahl, int skala)
 
     while (zahl > 0)
     {
-        int ziffer = zahl % 10;   
+        int ziffer = zahl % 10;
         arcadeZiffer(position, y, ziffer, skala);
         zahl = zahl / 10;
         position = position - abstand;
     }
 }
 
-int arcadeTextBreite(const char* text, int skala)
+int arcadeTextBreite(const char *text, int skala)
 {
     int anzahl = 0;
     while (text[anzahl] != '\0')
@@ -181,37 +179,41 @@ int arcadeTextBreite(const char* text, int skala)
     return anzahl * 4 * skala - skala - 1;
 }
 
-
-void arcadeTextMitte(int y, const char* text, int skala)
+void arcadeTextMitte(int y, const char *text, int skala)
 {
     int x = (256 - arcadeTextBreite(text, skala)) / 2;
     arcadeText(x, y, text, skala);
 }
 
-void Zahlenumrandung(int x, int y, int skala, int Punkte)
+void Zahlenumrandung(int StartX, int StartY, int skala, int Punkte)
 {
     int RandAbstand = skala;
     int Abstand = StellenZaehlen(Punkte);
-    int StartX = x;
-    int StartY = y;
     int breite = Abstand * 4 * skala - skala - 1;
     int hoehe = 4 * skala;
 
     zeichneRechteck(StartX - RandAbstand, StartY - RandAbstand, breite + RandAbstand * 2, hoehe + RandAbstand * 2);
- 
+}
+void TextumrandungMitte(int StartY, const char * Text, int skala)
+{
+    int RandAbstand = skala;
+    int StartX = (256 - arcadeTextBreite(Text, skala)) / 2;
+    int breite = arcadeTextBreite(Text, skala);
+    int hoehe = 4 * skala; 
+    zeichneRechteck(StartX - RandAbstand, StartY - RandAbstand, breite + RandAbstand * 2, hoehe + RandAbstand * 2);
 }
 
 uint8_t StellenZaehlen(int zahl)
 {
     int anzahl = 0;
-    int rest = zahl;     
-    if(zahl == 0)    
+    int rest = zahl;
+    if (zahl == 0)
     {
         anzahl = 1;
     }
     while (rest > 0)
     {
-        rest = rest / 10;           
+        rest = rest / 10;
         anzahl++;
     }
     return anzahl;
