@@ -120,7 +120,7 @@
                 </tr>
                 <tr>
                     <td>1</td>
-                    <td>MICHE</td>
+                    <td id="flappy-name">-</td>
                     <td id="flappy-punkte">-</td>
                 </tr>
                 <tr>
@@ -254,6 +254,7 @@
                     document.getElementById("flappy-punkte").textContent = daten.flappy;
                     document.getElementById("runner-punkte").textContent = daten.runner;
                     document.getElementById("asteroids-punkte").textContent = daten.asteroids;
+                    document.getElementById("flappy-name").textContent = daten.flappyN;
                 });
         }
 

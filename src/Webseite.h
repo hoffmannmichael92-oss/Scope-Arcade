@@ -122,7 +122,7 @@ const char WEBSEITE[] PROGMEM = R"rawliteral(<!DOCTYPE html>
                 </tr>
                 <tr>
                     <td>1</td>
-                    <td>MICHE</td>
+                    <td id="flappy-name">-</td>
                     <td id="flappy-punkte">-</td>
                 </tr>
                 <tr>
@@ -169,17 +169,17 @@ const char WEBSEITE[] PROGMEM = R"rawliteral(<!DOCTYPE html>
                 <tr>
                     <td>2</td>
                     <td>---</td>
-                    <td>---</td>
+                    <td>1250</td>
                 </tr>
                 <tr>
                     <td>3</td>
                     <td>---</td>
-                    <td>---</td>
+                    <td>1250</td>
                 </tr>
                 <tr>
                     <td>4</td>
                     <td>---</td>
-                    <td>---</td>
+                    <td>1250</td>
                 </tr>
             </table>
             <button class="kachel" onclick="zeigeSeite('runner')">ZURÜCK</button>
@@ -210,17 +210,17 @@ const char WEBSEITE[] PROGMEM = R"rawliteral(<!DOCTYPE html>
                 <tr>
                     <td>2</td>
                     <td>---</td>
-                    <td>---</td>
+                    <td>1250</td>
                 </tr>
                 <tr>
                     <td>3</td>
                     <td>---</td>
-                    <td>---</td>
+                    <td>1250</td>
                 </tr>
                 <tr>
                     <td>4</td>
                     <td>---</td>
-                    <td>---</td>
+                    <td>1250</td>
                 </tr>
             </table>
             <button class="kachel" onclick="zeigeSeite('asteroids')">ZURÜCK</button>
@@ -256,6 +256,7 @@ const char WEBSEITE[] PROGMEM = R"rawliteral(<!DOCTYPE html>
                     document.getElementById("flappy-punkte").textContent = daten.flappy;
                     document.getElementById("runner-punkte").textContent = daten.runner;
                     document.getElementById("asteroids-punkte").textContent = daten.asteroids;
+                    document.getElementById("flappy-name").textContent = daten.flappyN;
                 });
         }
 

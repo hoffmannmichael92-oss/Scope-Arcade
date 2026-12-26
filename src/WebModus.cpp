@@ -21,7 +21,8 @@ static void scoresSenden()
     int hsflappy = ladeHighscore("flappy");
     int hsrunner = ladeHighscore("runner");
     int hsasteroids = ladeHighscore("asteroids");
-    String text = "{\"flappy\":" + String(hsflappy) + ",\"runner\":" + String(hsrunner) + ",\"asteroids\":" + String(hsasteroids) +"}";
+    String nameFlappy = ladeName("flappyN");
+    String text = "{\"flappy\":" + String(hsflappy) + ",\"runner\":" + String(hsrunner) + ",\"asteroids\":" + String(hsasteroids) + ",\"flappyN\":\"" + nameFlappy + "\"""}";
     server.send(200, "application/json", text);
 }
 

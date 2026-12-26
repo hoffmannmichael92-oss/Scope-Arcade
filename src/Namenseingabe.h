@@ -1,5 +1,5 @@
 #pragma once
 
-void namenseingabeStarten();
+void namenseingabeStarten(int punkte);
 bool loopNamenseingabe();
 const char* eingegebenerName();

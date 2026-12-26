@@ -17,3 +17,17 @@ void speichereHighscore(const char* spiel, int punkte)
     speicher.putInt(spiel, punkte);
     speicher.end();
 }
+
+void speichereName(const char* schluessel, const char* name)
+{
+    speicher.begin("scope", false);
+    speicher.putString(schluessel, name);
+    speicher.end();
+}
+String ladeName(const char* schluessel)
+{
+    speicher.begin("scope", true);
+    String name = speicher.getString(schluessel, "---");
+    speicher.end();
+    return name;
+}

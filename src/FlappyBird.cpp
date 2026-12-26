@@ -75,7 +75,7 @@ static bool letzterTasterMesswert = false;
 static bool tasterStabilGedrueckt = false;
 static unsigned long letzteTasterAenderung = 0;
 
-static bool nameEingeben = true;
+static bool nameEingeben = false;
 static void WolkeSpawnen(Wolke &wolke, float startX)
 {
     int minimaleY = 180;
@@ -212,8 +212,6 @@ static void FlappyZeichnen()
     if (verloren)
     {
         arcadeText(20, 100, "GAME OVER", 6);
-        arcadeZahl(15, 150, flappyHighscore, 4);
-        arcadeZahl(50, 150, vogel.aktuellePunkteSpieler1, 4);
     }
 }
 
@@ -317,11 +315,11 @@ static void KollisionPruefen()
         VogelTrifftRohr(rohr2))
     {
         verloren = true;
-        if (vogel.aktuellePunkteSpieler1 > flappyHighscore)
+        if (vogel.aktuellePunkteSpieler1 >= flappyHighscore)
         {
             flappyHighscore = vogel.aktuellePunkteSpieler1;
             nameEingeben = true;
-            namenseingabeStarten();
+            namenseingabeStarten(vogel.aktuellePunkteSpieler1);
         }
         spielGestartet = false;
         vogel.geschwindigkeit = 0.0f;
@@ -437,6 +435,7 @@ void loopFlappy()
         if (fertig)
         {
             speichereHighscore("flappy", flappyHighscore);
+            speichereName("flappyN", eingegebenerName()); 
             nameEingeben = false;
         }
         return;
